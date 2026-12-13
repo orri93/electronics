@@ -22,6 +22,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <stdbool.h>
 
 /* USER CODE END Includes */
 
@@ -87,6 +88,16 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
+  const uint32_t DEBOUNCE_MS = 20U;
+  const uint32_t BLINK_INTERVAL_MS = 500U;
+
+  GPIO_PinState rawButton = GPIO_PIN_SET;
+  GPIO_PinState stableButton = GPIO_PIN_SET;
+  uint32_t rawChangedAt = HAL_GetTick();
+
+  bool redSelected = true;
+  HAL_GPIO_WritePin(LED1_GPIO_Port, LED1_Pin, GPIO_PIN_SET);
+  uint32_t lastBlinkAt = HAL_GetTick();
 
   /* USER CODE END 2 */
 
@@ -98,8 +109,34 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
 
-    HAL_GPIO_TogglePin(LED1_GPIO_Port, LED1_Pin);
-    HAL_Delay(500);
+    uint32_t now = HAL_GetTick();
+    GPIO_PinState sample = HAL_GPIO_ReadPin(PUSH_GPIO_Port, PUSH_Pin);
+    bool ledChanged = false;
+
+    if (sample != rawButton) {
+      rawButton = sample;
+      rawChangedAt = now;
+    }
+
+    if (rawButton != stableButton && now - rawChangedAt >= DEBOUNCE_MS) {
+      stableButton = rawButton;
+
+      if (stableButton == GPIO_PIN_RESET) {
+        HAL_GPIO_WritePin(LED1_GPIO_Port, LED1_Pin, GPIO_PIN_RESET);
+        HAL_GPIO_WritePin(LED2_GPIO_Port, LED2_Pin, GPIO_PIN_RESET);
+        redSelected = !redSelected;
+        ledChanged = true;
+      }
+    }
+
+    if (ledChanged || now - lastBlinkAt >= BLINK_INTERVAL_MS) {
+      if (redSelected) {
+        HAL_GPIO_TogglePin(LED1_GPIO_Port, LED1_Pin);
+      } else {
+        HAL_GPIO_TogglePin(LED2_GPIO_Port, LED2_Pin);
+      }
+      lastBlinkAt = now;
+    }
   }
   /* USER CODE END 3 */
 }
