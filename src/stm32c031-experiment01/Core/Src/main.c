@@ -91,7 +91,19 @@ int main(void)
   MX_ADC1_Init();
   /* USER CODE BEGIN 2 */
   const uint32_t DEBOUNCE_MS = 20U;
-  const uint32_t BLINK_INTERVAL_MS = 500U;
+  const uint32_t BLINK_MIN_MS = 100U;
+  const uint32_t BLINK_MAX_MS = 1000U;
+  const uint32_t POT_SAMPLE_MS = 20U;
+  const uint32_t ADC_TIMEOUT_MS = 5U;
+  const uint32_t ADC_MAX_VALUE = 4095U;
+
+  uint32_t blinkIntervalMs = 500U;
+  uint32_t potValue = 0U;
+  bool adcPending = false;
+
+  if (HAL_ADCEx_Calibration_Start(&hadc1) != HAL_OK) {
+    Error_Handler();
+  }
 
   GPIO_PinState rawButton = GPIO_PIN_SET;
   GPIO_PinState stableButton = GPIO_PIN_SET;
@@ -100,6 +112,7 @@ int main(void)
   bool redSelected = true;
   HAL_GPIO_WritePin(LED1_GPIO_Port, LED1_Pin, GPIO_PIN_SET);
   uint32_t lastBlinkAt = HAL_GetTick();
+  uint32_t lastPotAt = lastBlinkAt;
 
   /* USER CODE END 2 */
 
@@ -131,7 +144,34 @@ int main(void)
       }
     }
 
-    if (ledChanged || now - lastBlinkAt >= BLINK_INTERVAL_MS) {
+    if (!adcPending && now - lastPotAt >= POT_SAMPLE_MS) {
+      if (HAL_ADC_Start(&hadc1) != HAL_OK) {
+        Error_Handler();
+      }
+      lastPotAt = now;
+      adcPending = true;
+    }
+
+    if (adcPending) {
+      HAL_StatusTypeDef adcStatus = HAL_ADC_PollForConversion(&hadc1, 0U);
+
+      if (adcStatus == HAL_OK) {
+        potValue = HAL_ADC_GetValue(&hadc1);
+
+        if (HAL_ADC_Stop(&hadc1) != HAL_OK) {
+          Error_Handler();
+        }
+
+        adcPending = false;
+        blinkIntervalMs = BLINK_MIN_MS
+          + potValue * (BLINK_MAX_MS - BLINK_MIN_MS) / ADC_MAX_VALUE;
+      } else if (adcStatus != HAL_TIMEOUT
+                 || now - lastPotAt >= ADC_TIMEOUT_MS) {
+        Error_Handler();
+      }
+    }
+
+    if (ledChanged || now - lastBlinkAt >= blinkIntervalMs) {
       if (redSelected) {
         HAL_GPIO_TogglePin(LED1_GPIO_Port, LED1_Pin);
       } else {
