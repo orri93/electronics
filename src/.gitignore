@@ -1,6 +1,11 @@
-# STM32CubeIDE
-.settings/
-.metadata/
+# General Build output
+build/
+Debug/
+Release/
+
+# STM32 build output
+cmake-build-*/
+CMakeUserPresets.json
 
 # ESP-IDF managed components
 managed_components/
@@ -12,14 +17,8 @@ dependencies.lock
 .python_env/
 
 # ESP-IDF build output
-build/
 sdkconfig
 sdkconfig.old
-
-# Build output
-Debug/
-Release/
-build/
 
 # Generated binaries
 *.elf
@@ -55,8 +54,11 @@ Thumbs.db
 *.swo
 *~
 
-# VSCode (optional)
-.vscode/
+# VS Code
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
 
 # Keil / IAR leftovers (optional)
 *.uvprojx

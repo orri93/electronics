@@ -1979,16 +1979,16 @@
 		(uuid "372c2af9-630a-44e9-88ed-87978bba69dd")
 	)
 	(junction
-		(at 162.56 76.2)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "7e66febc-0492-459c-8ee0-6c8efbc3324e")
-	)
-	(junction
 		(at 92.71 76.2)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "8e0dd430-ea8e-41a7-9256-f8320de6ab48")
+	)
+	(junction
+		(at 162.56 76.2)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b9625189-d993-4f20-a7c5-7044d6adb1cb")
 	)
 	(junction
 		(at 137.16 76.2)
@@ -2170,16 +2170,6 @@
 	)
 	(wire
 		(pts
-			(xy 185.42 76.2) (xy 162.56 76.2)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8a7d9312-ee90-49a5-88f1-7a0a4475bfbe")
-	)
-	(wire
-		(pts
 			(xy 137.16 86.36) (xy 137.16 87.63)
 		)
 		(stroke
@@ -2260,6 +2250,16 @@
 	)
 	(wire
 		(pts
+			(xy 162.56 76.2) (xy 170.18 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "be5fbec8-80ad-486a-8aa7-d9eb4a68d3dc")
+	)
+	(wire
+		(pts
 			(xy 111.76 76.2) (xy 114.3 76.2)
 		)
 		(stroke
@@ -2297,6 +2297,16 @@
 			(type default)
 		)
 		(uuid "da81eb8e-c003-4c46-b2df-d413806c642b")
+	)
+	(wire
+		(pts
+			(xy 177.8 76.2) (xy 185.42 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "db489231-be82-4e2e-b2ed-09b26fbd9aa6")
 	)
 	(wire
 		(pts
@@ -2962,6 +2972,86 @@
 			(project "compassv0"
 				(path "/69ecd20f-813c-47b6-a45e-5c40db0d1b26/91f54fba-9454-45c6-a9e6-285fc48a57c8"
 					(reference "R20")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Jumper:SolderJumper_2_Open")
+		(at 173.99 76.2 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "70f90549-ec2f-4f62-94af-3b06c1034a0e")
+		(property "Reference" "JP8"
+			(at 173.99 79.483 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "ID_WP"
+			(at 173.99 73.406 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm"
+			(at 173.99 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 173.99 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 173.99 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3837c7db-c54b-41c6-98ec-b8bb6a763e92")
+		)
+		(pin "2"
+			(uuid "1e9bd31f-3c05-4c13-aac8-81431b7f4c33")
+		)
+		(instances
+			(project "compassv0"
+				(path "/69ecd20f-813c-47b6-a45e-5c40db0d1b26/91f54fba-9454-45c6-a9e6-285fc48a57c8"
+					(reference "JP8")
 					(unit 1)
 				)
 			)
