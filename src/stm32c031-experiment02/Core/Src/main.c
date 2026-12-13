@@ -2,7 +2,7 @@
 /**
   ******************************************************************************
   * @file           : main.c
-  * @brief          : Main program body
+  * @brief          : Potentiometer-controlled sine-wave PWM LED fading
   ******************************************************************************
   * @attention
   *
@@ -24,6 +24,8 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <math.h>
+#include <stdbool.h>
 
 /* USER CODE END Includes */
 
@@ -91,6 +93,42 @@ int main(void)
   MX_ADC1_Init();
   MX_TIM3_Init();
   /* USER CODE BEGIN 2 */
+  const uint32_t DEBOUNCE_MS = 20U;
+  /* Match experiment01's full on/off cycle, not its individual toggle interval. */
+  const uint32_t BLINK_MIN_MS = 200U;
+  const uint32_t BLINK_MAX_MS = 2000U;
+  const uint32_t POT_SAMPLE_MS = 20U;
+  const uint32_t ADC_TIMEOUT_MS = 5U;
+  const uint32_t ADC_MAX_VALUE = 4095U;
+  const uint32_t PWM_UPDATE_MS = 1U;
+  const uint32_t RED_CHANNEL = TIM_CHANNEL_3;
+  const uint32_t GREEN_CHANNEL = TIM_CHANNEL_1;
+  const uint32_t pwmFullScale = __HAL_TIM_GET_AUTORELOAD(&htim3) + 1U;
+  const float TWO_PI = 6.28318530718f;
+
+  uint32_t blinkPeriodMs = 1000U;
+  bool adcPending = false;
+  bool redSelected = true;
+  float phase = 0.0f;
+
+  if (HAL_ADCEx_Calibration_Start(&hadc1) != HAL_OK) {
+    Error_Handler();
+  }
+
+  __HAL_TIM_SET_COMPARE(&htim3, RED_CHANNEL, pwmFullScale);
+  __HAL_TIM_SET_COMPARE(&htim3, GREEN_CHANNEL, 0U);
+  if (HAL_TIM_PWM_Start(&htim3, RED_CHANNEL) != HAL_OK) {
+    Error_Handler();
+  }
+  if (HAL_TIM_PWM_Start(&htim3, GREEN_CHANNEL) != HAL_OK) {
+    Error_Handler();
+  }
+
+  GPIO_PinState rawButton = GPIO_PIN_SET;
+  GPIO_PinState stableButton = GPIO_PIN_SET;
+  uint32_t rawChangedAt = HAL_GetTick();
+  uint32_t lastPwmAt = rawChangedAt;
+  uint32_t lastPotAt = rawChangedAt;
 
   /* USER CODE END 2 */
 
@@ -101,6 +139,69 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    uint32_t now = HAL_GetTick();
+    GPIO_PinState sample = HAL_GPIO_ReadPin(PUSH_GPIO_Port, PUSH_Pin);
+    bool ledChanged = false;
+
+    if (sample != rawButton) {
+      rawButton = sample;
+      rawChangedAt = now;
+    }
+
+    if (rawButton != stableButton && now - rawChangedAt >= DEBOUNCE_MS) {
+      stableButton = rawButton;
+
+      if (stableButton == GPIO_PIN_RESET) {
+        __HAL_TIM_SET_COMPARE(&htim3, RED_CHANNEL, 0U);
+        __HAL_TIM_SET_COMPARE(&htim3, GREEN_CHANNEL, 0U);
+        redSelected = !redSelected;
+        phase = 0.0f;
+        lastPwmAt = now;
+        ledChanged = true;
+      }
+    }
+
+    if (!adcPending && now - lastPotAt >= POT_SAMPLE_MS) {
+      if (HAL_ADC_Start(&hadc1) != HAL_OK) {
+        Error_Handler();
+      }
+      lastPotAt = now;
+      adcPending = true;
+    }
+
+    if (adcPending) {
+      HAL_StatusTypeDef adcStatus = HAL_ADC_PollForConversion(&hadc1, 0U);
+
+      if (adcStatus == HAL_OK) {
+        uint32_t potValue = HAL_ADC_GetValue(&hadc1);
+
+        if (HAL_ADC_Stop(&hadc1) != HAL_OK) {
+          Error_Handler();
+        }
+
+        adcPending = false;
+        blinkPeriodMs = BLINK_MIN_MS
+          + potValue * (BLINK_MAX_MS - BLINK_MIN_MS) / ADC_MAX_VALUE;
+      } else if (adcStatus != HAL_TIMEOUT
+                 || now - lastPotAt >= ADC_TIMEOUT_MS) {
+        Error_Handler();
+      }
+    }
+
+    uint32_t elapsedMs = now - lastPwmAt;
+    if (ledChanged || elapsedMs >= PWM_UPDATE_MS) {
+      /* Accumulate phase so turning the pot changes speed without a brightness jump. */
+      phase += (float)(elapsedMs % blinkPeriodMs) / (float)blinkPeriodMs;
+      if (phase >= 1.0f) {
+        phase -= 1.0f;
+      }
+      lastPwmAt = now;
+
+      float brightness = 0.5f * (1.0f + cosf(TWO_PI * phase));
+      uint32_t pulse = (uint32_t)(brightness * (float)pwmFullScale + 0.5f);
+      uint32_t channel = redSelected ? RED_CHANNEL : GREEN_CHANNEL;
+      __HAL_TIM_SET_COMPARE(&htim3, channel, pulse);
+    }
   }
   /* USER CODE END 3 */
 }
