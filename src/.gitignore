@@ -61,11 +61,11 @@ Thumbs.db
 *~
 
 # VS Code configuration
-.vscode/*
-!.vscode/settings.json
-!.vscode/extensions.json
-!.vscode/launch.json
-!.vscode/tasks.json
+**/.vscode/*
+!**/.vscode/settings.json
+!**/.vscode/extensions.json
+!**/.vscode/launch.json
+!**/.vscode/tasks.json
 
 # Keil / IAR leftovers (optional)
 *.uvprojx
