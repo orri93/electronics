@@ -11,6 +11,7 @@ CMakeUserPresets.json
 .settings/*
 !.settings/bundles.store.json
 !.settings/bundles-lock.store.json
+!.settings/ide.store.json
 
 # ESP-IDF managed components
 managed_components/
