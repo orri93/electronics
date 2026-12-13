@@ -7,6 +7,11 @@ Release/
 cmake-build-*/
 CMakeUserPresets.json
 
+# STM32CubeIDE configuration
+.settings/*
+!.settings/bundles.store.json
+!.settings/bundles-lock.store.json
+
 # ESP-IDF managed components
 managed_components/
 
@@ -54,8 +59,9 @@ Thumbs.db
 *.swo
 *~
 
-# VS Code
+# VS Code configuration
 .vscode/*
+!.vscode/settings.json
 !.vscode/extensions.json
 !.vscode/launch.json
 !.vscode/tasks.json
