@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Clock</title>
+<style>
+body { max-width: 32rem; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; background: #f5f5f5; }
+section, form { background: white; border-radius: .5rem; margin: 1rem 0; padding: 1rem; }
+section { display: flex; justify-content: space-around; text-align: center; }
+strong { display: block; font: bold 1.8rem monospace; }
+form label, button { margin-right: .4rem; }
+input[type="number"] { width: 3rem; }
+</style>
+</head>
+<body>
+<h1>World Clock</h1>
+<section aria-label="Local times">
+  <div>Houston<strong id="houston">--:--</strong></div>
+  <div>Bangkok<strong id="bangkok">--:--</strong></div>
+  <div>Iceland<strong id="iceland">--:--</strong></div>
+</section>
+<form action="/set/alarm">
+  <label>Houston alarm hour <input name="hour" type="number" min="0" max="23" required></label>
+  <label>Minute <input name="minute" type="number" min="0" max="59" required></label>
+  <button>Set</button>
+</form>
+<form action="/set/alarm-sound">
+  <label>Alarm sound <select id="sound" name="value">
+    <option value="0">Beep</option><option value="1">Two Tone</option><option value="2">Siren</option>
+  </select></label>
+  <button>Set</button>
+</form>
+<form action="/set/brightness">
+  <label>Brightness <input id="brightness" name="value" type="range" min="0" max="7"></label>
+  <output id="level" for="brightness"></output>
+  <button>Set</button>
+</form>
+<p id="message" role="status"></p>
+<script>
+const forms = document.forms;
+const message = document.getElementById('message');
+const brightness = document.getElementById('brightness');
+const level = document.getElementById('level');
+const dirty = new WeakSet();
+const pad = n => String(n).padStart(2, '0');
+async function update() {
+  try {
+    const response = await fetch('/status', {cache: 'no-store'});
+    if (!response.ok) throw new Error(response.status);
+    const state = await response.json();
+    for (const zone of ['houston', 'bangkok', 'iceland']) {
+      const time = state[zone];
+      document.getElementById(zone).textContent = time.available ? `${pad(time.hour)}:${pad(time.minute)}` : '--:--';
+    }
+    if (!dirty.has(forms[0])) {
+      forms[0].elements.hour.value = state.alarm.hour;
+      forms[0].elements.minute.value = state.alarm.minute;
+    }
+    if (!dirty.has(forms[1])) document.getElementById('sound').value = state.alarm.sound;
+    if (!dirty.has(forms[2])) level.value = brightness.value = state.brightness;
+    if (message.textContent === 'Clock unreachable') message.textContent = '';
+  } catch {
+    message.textContent = 'Clock unreachable';
+  }
+}
+brightness.addEventListener('input', () => { level.value = brightness.value; });
+for (const form of forms) {
+  form.addEventListener('input', () => dirty.add(form));
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    try {
+      const response = await fetch(form.action, {method: 'POST', body: new URLSearchParams(new FormData(form))});
+      if (!response.ok) throw new Error(response.status);
+      dirty.delete(form);
+      message.textContent = 'Saved until restart';
+    } catch {
+      message.textContent = 'Could not save setting';
+    }
+  });
+}
+update();
+setInterval(update, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+menu "World Clock"
+    config WORLDCLOCK_WIFI_SSID
+        string "Wi-Fi SSID (empty for offline operation)"
+        default ""
+
+    config WORLDCLOCK_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+endmenu
