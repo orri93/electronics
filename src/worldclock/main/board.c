@@ -16,6 +16,9 @@ static const char *TAG = "board";
 static const struct { gpio_num_t clk, dio; } display[] = {{13, 14}, {16, 17}, {18, 19}};
 static portMUX_TYPE encoder_lock = portMUX_INITIALIZER_UNLOCKED;
 static int encoder_previous, encoder_steps, encoder_delta;
+static portMUX_TYPE button_lock = portMUX_INITIALIZER_UNLOCKED;
+static int button_presses;
+enum { BUTTON_SAMPLE_US = 1000, BUTTON_DEBOUNCE_SAMPLES = 20 };
 static dac_oneshot_handle_t dac;
 static esp_timer_handle_t audio_timer;
 static uint32_t audio_started;
@@ -132,9 +135,33 @@ int board_encoder_delta(void)
     return delta;
 }
 
-bool board_button_pressed(void)
+// The main loop can stall for tens of milliseconds (TM1637 bit-banging, I2C, Wi-Fi, NVS), so the
+// button is sampled and debounced here, independent of it, and each press is latched.
+static void button_sample(void *arg)
 {
-    return gpio_get_level(ENCODER_SW) == 0;
+    static bool stable;
+    static int mismatches;
+    const bool raw = gpio_get_level(ENCODER_SW) == 0;
+    if (raw == stable) {
+        mismatches = 0;
+    } else if (++mismatches >= BUTTON_DEBOUNCE_SAMPLES) {
+        mismatches = 0;
+        stable = raw;
+        if (stable) {
+            portENTER_CRITICAL(&button_lock);
+            ++button_presses;
+            portEXIT_CRITICAL(&button_lock);
+        }
+    }
+}
+
+int board_button_presses(void)
+{
+    portENTER_CRITICAL(&button_lock);
+    const int presses = button_presses;
+    button_presses = 0;
+    portEXIT_CRITICAL(&button_lock);
+    return presses;
 }
 
 static void led_channel(ledc_channel_t channel, int duty)
@@ -270,6 +297,13 @@ void board_init(void)
         .callback = audio_sample, .name = "alarm_audio", .skip_unhandled_events = true,
     };
     ESP_ERROR_CHECK(esp_timer_create(&audio_config, &audio_timer));
+
+    const esp_timer_create_args_t button_config = {
+        .callback = button_sample, .name = "button", .skip_unhandled_events = true,
+    };
+    esp_timer_handle_t button_timer;
+    ESP_ERROR_CHECK(esp_timer_create(&button_config, &button_timer));
+    ESP_ERROR_CHECK(esp_timer_start_periodic(button_timer, BUTTON_SAMPLE_US));
 
     const ledc_timer_config_t pwm = {
         .speed_mode = LEDC_LOW_SPEED_MODE, .duty_resolution = LEDC_TIMER_8_BIT,

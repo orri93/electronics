@@ -342,25 +342,17 @@ void app_main(void)
     time_t alarm_utc = -1;
     bool alarm_was_enabled = true; // Disarm the RTC on the first pass if settings load as off.
     uint32_t last_alarm_disable = 0;
-    bool button_raw = false, button_stable = false, attempted = false;
+    bool attempted = false;
     bool sntp_started = false, sntp_attempted = false;
-    uint32_t button_changed = 0, last_wifi = 0, last_sntp = 0, last_display = 0, last_alarm_check = 0;
+    uint32_t last_wifi = 0, last_sntp = 0, last_display = 0, last_alarm_check = 0;
     for (;;) {
         const uint32_t ms = esp_timer_get_time() / 1000;
-        const bool pressed = board_button_pressed();
         int delta = board_encoder_delta();
-        if (pressed != button_raw) {
-            button_raw = pressed;
-            button_changed = ms;
-        }
-        if (button_stable != button_raw && ms - button_changed >= 25) {
-            button_stable = button_raw;
-            if (button_stable) {
-                board_audio_stop();
-                mode = (mode + 1) % MODE_COUNT;
-                delta = 0;
-                serial_debug_mode_changed(mode_name(mode));
-            }
+        for (int presses = board_button_presses(); presses > 0; --presses) {
+            board_audio_stop();
+            mode = (mode + 1) % MODE_COUNT;
+            delta = 0;
+            serial_debug_mode_changed(mode_name(mode));
         }
         update_encoder_settings(mode, delta);
 
