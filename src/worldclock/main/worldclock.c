@@ -349,7 +349,9 @@ void app_main(void)
         const uint32_t ms = esp_timer_get_time() / 1000;
         int delta = board_encoder_delta();
         for (int presses = board_button_presses(); presses > 0; --presses) {
-            board_audio_stop();
+            if (board_audio_stop()) {
+                continue;
+            }
             mode = (mode + 1) % MODE_COUNT;
             delta = 0;
             serial_debug_mode_changed(mode_name(mode));

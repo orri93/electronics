@@ -241,15 +241,17 @@ void board_audio_start(uint32_t now_ms)
     xSemaphoreGive(audio_lock);
 }
 
-void board_audio_stop(void)
+bool board_audio_stop(void)
 {
     xSemaphoreTake(audio_lock, portMAX_DELAY);
-    if (audio_playing) {
+    const bool was_playing = audio_playing;
+    if (was_playing) {
         audio_playing = false;
         ESP_ERROR_CHECK(esp_timer_stop(audio_timer));
         audio_level(128);
     }
     xSemaphoreGive(audio_lock);
+    return was_playing;
 }
 
 void board_audio_update(uint32_t now_ms, int sound)

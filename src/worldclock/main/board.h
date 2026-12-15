@@ -11,5 +11,5 @@ int board_encoder_delta(void);
 int board_button_presses(void);
 void board_led(uint32_t now_ms, bool online, bool connecting, bool fault);
 void board_audio_start(uint32_t now_ms);
-void board_audio_stop(void);
+bool board_audio_stop(void); // Returns true if the alarm was sounding.
 void board_audio_update(uint32_t now_ms, int sound);
