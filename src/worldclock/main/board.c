@@ -131,10 +131,16 @@ bool board_button_pressed(void)
     return gpio_get_level(ENCODER_SW) == 0;
 }
 
+static void led_channel(ledc_channel_t channel, int duty)
+{
+    ESP_ERROR_CHECK(ledc_set_duty(LEDC_LOW_SPEED_MODE, channel, duty));
+    ESP_ERROR_CHECK(ledc_update_duty(LEDC_LOW_SPEED_MODE, channel));
+}
+
 static void led_duty(int green, int red)
 {
-    ESP_ERROR_CHECK(ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, green, 0));
-    ESP_ERROR_CHECK(ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_1, red, 0));
+    led_channel(LEDC_CHANNEL_0, green);
+    led_channel(LEDC_CHANNEL_1, red);
 }
 
 static int breathe(uint32_t now, int period, int low, int high)

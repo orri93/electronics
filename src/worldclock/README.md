@@ -12,7 +12,7 @@ idf.py menuconfig
 idf.py build
 ```
 
-In **World Clock**, enter the Wi-Fi SSID and password. Leave the SSID empty for RTC-only operation. The credentials are stored in the local, ignored `sdkconfig` and built into the firmware; do not share either with credentials configured. Project defaults select the 4 MB ESP32-WROOM-32UE-N4 flash size and two NTP servers. If you already have a generated `sdkconfig`, check **Serial flasher config → Flash size** and **Component config → LWIP → SNTP → Maximum number of SNTP servers**, since existing settings take precedence.
+In **World Clock**, enter the Wi-Fi SSID and password. Leave the SSID empty for RTC-only operation. The credentials are stored in the local, ignored `sdkconfig` and built into the firmware; do not share either with credentials configured. Project defaults select the 4 MB ESP32-WROOM-32UE-N4 flash size and two NTP servers. If you already have a generated `sdkconfig`, check **Serial flasher config → Flash size** and **Component config → LWIP → SNTP → Maximum number of SNTP servers**, since existing settings take precedence. Serial diagnostics are optional and on by default; see [Serial diagnostic output](#serial-diagnostic-output).
 
 When the board is connected to its 3.3 V UART programming interface, replace `COMx` with its port:
 
@@ -20,7 +20,30 @@ When the board is connected to its 3.3 V UART programming interface, replace `CO
 idf.py -p COMx flash monitor
 ```
 
+To check that the right firmware was uploaded, compare the `diag: Firmware version <version>, git <sha>[-dirty], built <UTC time>` line in the monitor with your build. The version comes from [version.txt](version.txt) (edit it to release a new version; ESP-IDF also shows it as `App version` in the boot log). The git revision (with `-dirty` when tracked files have uncommitted changes) and the UTC build time are regenerated on every build, so commit before building a release. The `diag` line needs serial diagnostics to be enabled.
+
 If your adapter does not control BOOT and RESET, hold BOOT, pulse RESET, then release BOOT to enter the bootloader. Reset normally to start the application.
+
+## Serial diagnostic output
+
+The optional diagnostic output is the counterpart of defining `SERIAL_BAUD` in the Arduino sketch. It is controlled by the Kconfig option `CONFIG_WORLDCLOCK_SERIAL_DEBUG` and is **on by default**.
+
+- **On:** the firmware logs, with the `diag` tag, the banner and firmware version, a feature summary, Wi-Fi connect/retry/lost events, SNTP start and time sync, RTC probe/epoch/alarm events, the web interface port, and mode, brightness, alarm, and alarm-sound changes.
+- **Off:** every diagnostic call is compiled out of the firmware (no code and no strings), so none of those messages exist. Warnings and errors (`ESP_LOGW`/`ESP_LOGE`), the `Web interface: http://<ip>/` line, and the ESP-IDF boot log are not affected.
+
+To turn it on or off, use either method, then rebuild (`idf.py build`; changing the option rebuilds the affected files automatically):
+
+1. Run `idf.py menuconfig`, open **World Clock**, and toggle **Enable serial diagnostic output**.
+2. Edit the local `sdkconfig` and set one of these lines:
+
+   ```text
+   CONFIG_WORLDCLOCK_SERIAL_DEBUG=y
+   # CONFIG_WORLDCLOCK_SERIAL_DEBUG is not set
+   ```
+
+For a fresh configuration with diagnostics off, add `CONFIG_WORLDCLOCK_SERIAL_DEBUG=n` to [sdkconfig.defaults](sdkconfig.defaults) before the first `idf.py set-target esp32`. Defaults are only applied when `sdkconfig` is generated; with an existing `sdkconfig`, use one of the two methods above or delete `sdkconfig` to regenerate it.
+
+The console baud rate is the ESP-IDF console setting (115200 by default; **Component config → ESP-STDIO → UART console baud rate**, available with a custom UART console), not part of this option.
 
 ## Operation
 

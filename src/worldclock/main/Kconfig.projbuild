@@ -6,4 +6,14 @@ menu "World Clock"
     config WORLDCLOCK_WIFI_PASSWORD
         string "Wi-Fi password"
         default ""
+
+    config WORLDCLOCK_SERIAL_DEBUG
+        bool "Enable serial diagnostic output"
+        default y
+        help
+            Print diagnostic messages on the serial console: startup, Wi-Fi, SNTP,
+            RTC, web interface, mode, brightness and alarm events. This is the
+            counterpart of defining SERIAL_BAUD in the Arduino sketch. Disable it
+            to compile every diagnostic call out of the firmware. Warnings and errors
+            reported through ESP_LOGW/ESP_LOGE are not affected.
 endmenu

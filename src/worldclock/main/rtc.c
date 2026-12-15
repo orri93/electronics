@@ -4,6 +4,7 @@
 #include "driver/i2c_master.h"
 #include "esp_check.h"
 #include "rtc.h"
+#include "serialdebug.h"
 
 enum { CONTROL = 0x0e, STATUS = 0x0f, ALARM1 = 0x07, RTC_INTERRUPT = GPIO_NUM_27 };
 static const char *TAG = "rtc";
@@ -47,8 +48,14 @@ esp_err_t ds3232_init(void)
         .dev_addr_length = I2C_ADDR_BIT_LEN_7, .device_address = 0x68, .scl_speed_hz = 100000,
     };
     ESP_RETURN_ON_ERROR(i2c_master_bus_add_device(bus, &dev, &rtc), TAG, "add DS3232");
-    uint8_t ctrl;
-    ESP_RETURN_ON_ERROR(read_regs(CONTROL, &ctrl, 1), TAG, "probe DS3232");
+    uint8_t ctrl, status = 0;
+    const esp_err_t probe = read_regs(CONTROL, &ctrl, 1);
+    const bool status_ok = probe == ESP_OK && read_regs(STATUS, &status, 1) == ESP_OK;
+    serial_debug_rtc_probe_result(probe == ESP_OK, status_ok && !(status & 0x80));
+    if (status_ok && (status & 0x80)) {
+        serial_debug_rtc_not_running();
+    }
+    ESP_RETURN_ON_ERROR(probe, TAG, "probe DS3232");
     // Enable the oscillator and select interrupt mode, with both alarms initially off.
     return write_reg(CONTROL, (ctrl & ~0x83) | 0x04);
 }
@@ -115,7 +122,9 @@ esp_err_t ds3232_set_alarm(time_t utc)
     }
     const uint8_t data[] = {ALARM1, bcd(t.tm_sec), bcd(t.tm_min), bcd(t.tm_hour), bcd(t.tm_mday)};
     ESP_RETURN_ON_ERROR(i2c_master_transmit(rtc, data, sizeof(data), 50), TAG, "write UTC alarm");
-    return write_reg(CONTROL, ctrl | 0x01);
+    ESP_RETURN_ON_ERROR(write_reg(CONTROL, ctrl | 0x01), TAG, "enable alarm");
+    serial_debug_rtc_alarm_armed(RTC_INTERRUPT, utc);
+    return ESP_OK;
 }
 
 bool ds3232_alarm_pending(void)

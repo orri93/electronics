@@ -4,6 +4,7 @@
 #include "esp_log.h"
 #include "board.h"
 #include "web.h"
+#include "serialdebug.h"
 
 extern const char index_html_start[] asm("_binary_index_html_start");
 
@@ -109,5 +110,6 @@ esp_err_t web_start(void)
             return err;
         }
     }
+    serial_debug_webinterface_started(config.server_port);
     return ESP_OK;
 }

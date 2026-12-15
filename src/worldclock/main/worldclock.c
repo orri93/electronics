@@ -13,13 +13,16 @@
 #include "board.h"
 #include "rtc.h"
 #include "web.h"
+#include "serialdebug.h"
 
 enum { SHOW_TIME, SHOW_DATE, SET_HOUR, SET_MINUTE, SET_SOUND, SET_BRIGHTNESS, SHOW_IP, MODE_COUNT };
+enum { SNTP_SYNC_INTERVAL_MS = 60000 };
 static const char *TAG = "worldclock";
 static portMUX_TYPE state_lock = portMUX_INITIALIZER_UNLOCKED;
 static int settings[SETTING_COUNT] = {[ALARM_HOUR] = 7, [BRIGHTNESS] = 7};
-static bool time_valid;
+static bool time_valid, ever_connected;
 static atomic_bool synced, online;
+static atomic_int last_disconnect_reason;
 static esp_netif_t *station;
 
 void worldclock_status(clock_status_t *status)
@@ -60,8 +63,14 @@ static void network_event(void *arg, esp_event_base_t base, int32_t id, void *da
         const ip_event_got_ip_t *event = data;
         atomic_store(&online, true);
         ESP_LOGI(TAG, "Web interface: http://" IPSTR "/", IP2STR(&event->ip_info.ip));
+        serial_debug_wifi_connection_success(&event->ip_info.ip, ever_connected);
+        ever_connected = true;
     } else {
-        atomic_store(&online, false);
+        const wifi_event_sta_disconnected_t *event = data;
+        atomic_store(&last_disconnect_reason, event->reason);
+        if (atomic_exchange(&online, false)) {
+            serial_debug_wifi_lost_connection(event->reason);
+        }
     }
 }
 
@@ -97,13 +106,39 @@ static esp_err_t start_sntp(void)
 #if CONFIG_LWIP_SNTP_MAX_SERVERS > 1
     esp_sntp_config_t config = ESP_NETIF_SNTP_DEFAULT_CONFIG_MULTIPLE(
         2, ESP_SNTP_SERVER_LIST("pool.ntp.org", "time.nist.gov"));
+    serial_debug_sntp_initializing("pool.ntp.org", "time.nist.gov", SNTP_SYNC_INTERVAL_MS);
 #else
     esp_sntp_config_t config = ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");
+    serial_debug_sntp_initializing("pool.ntp.org", NULL, SNTP_SYNC_INTERVAL_MS);
 #endif
     config.wait_for_sync = false;
     config.sync_cb = sync_callback;
-    esp_sntp_set_sync_interval(60000);
+    esp_sntp_set_sync_interval(SNTP_SYNC_INTERVAL_MS);
     return esp_netif_sntp_init(&config);
+}
+
+static const char *mode_name(int mode)
+{
+    static const char *const names[] = {
+        [SHOW_TIME] = "Show Hour Minutes", [SHOW_DATE] = "Show Date", [SET_HOUR] = "Set Alarm Hour",
+        [SET_MINUTE] = "Set Alarm Minute", [SET_SOUND] = "Set Alarm Sound",
+        [SET_BRIGHTNESS] = "Set Brightness", [SHOW_IP] = "Show WiFi Status",
+    };
+    return mode >= 0 && mode < MODE_COUNT ? names[mode] : "Unknown Mode";
+}
+
+static void report_setting_changes(const int *current, int *reported)
+{
+    if (current[BRIGHTNESS] != reported[BRIGHTNESS]) {
+        serial_debug_brightness_changed(current[BRIGHTNESS]);
+    }
+    if (current[ALARM_HOUR] != reported[ALARM_HOUR] || current[ALARM_MINUTE] != reported[ALARM_MINUTE]) {
+        serial_debug_alarm_changed(current[ALARM_HOUR], current[ALARM_MINUTE]);
+    }
+    if (current[ALARM_SOUND] != reported[ALARM_SOUND]) {
+        serial_debug_alarm_sound_changed(current[ALARM_SOUND]);
+    }
+    memcpy(reported, current, sizeof(int) * SETTING_COUNT);
 }
 
 static void rotate_setting(int mode, int delta)
@@ -180,7 +215,9 @@ static void render(int mode, uint32_t ms, const clock_status_t *s)
 void app_main(void)
 {
     board_init();
+    serial_debug_initiate();
 
+    serial_debug_rtc_init_begin("DS3232");
     const esp_err_t rtc_error = ds3232_init();
     const bool rtc_present = rtc_error == ESP_OK;
     bool rtc_valid = false;
@@ -191,6 +228,7 @@ void app_main(void)
         if (err == ESP_OK && settimeofday(&(struct timeval){.tv_sec = utc}, NULL) == 0) {
             mark_time_valid();
             rtc_valid = true;
+            serial_debug_rtc_epoch_read(utc);
         } else {
             ESP_LOGW(TAG, "RTC could not seed the clock: %s", err == ESP_OK ?
                      "settimeofday failed" : esp_err_to_name(err));
@@ -200,8 +238,10 @@ void app_main(void)
     }
 
     const esp_err_t wifi = CONFIG_WORLDCLOCK_WIFI_SSID[0] ? network_init() : ESP_ERR_NOT_SUPPORTED;
+    bool web_started = false;
     if (wifi == ESP_OK) {
         const esp_err_t err = web_start();
+        web_started = err == ESP_OK;
         if (err != ESP_OK) {
             ESP_LOGE(TAG, "HTTP server: %s", esp_err_to_name(err));
         }
@@ -209,9 +249,17 @@ void app_main(void)
         ESP_LOGW(TAG, "Offline mode: %s", CONFIG_WORLDCLOCK_WIFI_SSID[0] ?
                  esp_err_to_name(wifi) : "Wi-Fi SSID not configured");
     }
+    serial_debug_startup_summary(rtc_present, wifi == ESP_OK, web_started);
 
     int mode = SHOW_TIME, last_alarm_day = -1, last_alarm_setting = -1;
     int armed_hour = -1, armed_minute = -1;
+    unsigned wifi_attempts = 0;
+    int reported_setting[SETTING_COUNT];
+    {
+        clock_status_t initial;
+        worldclock_status(&initial);
+        memcpy(reported_setting, initial.setting, sizeof(reported_setting));
+    }
     time_t alarm_utc = -1;
     bool button_raw = false, button_stable = false, attempted = false;
     bool sntp_started = false, sntp_attempted = false;
@@ -230,14 +278,19 @@ void app_main(void)
                 board_audio_stop();
                 mode = (mode + 1) % MODE_COUNT;
                 delta = 0;
+                serial_debug_mode_changed(mode_name(mode));
             }
         }
         rotate_setting(mode, delta);
 
         const bool connected = atomic_load(&online);
+        if (connected) {
+            wifi_attempts = 0;
+        }
         if (wifi == ESP_OK && !connected && (!attempted || ms - last_wifi >= 5000)) {
             attempted = true;
             last_wifi = ms;
+            serial_debug_wifi_connect_attempt(++wifi_attempts, atomic_load(&last_disconnect_reason));
             const esp_err_t err = esp_wifi_connect();
             if (err != ESP_OK) {
                 ESP_LOGW(TAG, "Wi-Fi connect: %s", esp_err_to_name(err));
@@ -255,7 +308,7 @@ void app_main(void)
         const bool updated = atomic_exchange(&synced, false);
         if (updated) {
             mark_time_valid();
-            ESP_LOGI(TAG, "UTC synchronized via SNTP");
+            serial_debug_time_synced(time(NULL));
             if (rtc_present) {
                 const esp_err_t err = ds3232_write(time(NULL));
                 rtc_valid = err == ESP_OK;
@@ -268,6 +321,7 @@ void app_main(void)
 
         clock_status_t s;
         worldclock_status(&s);
+        report_setting_changes(s.setting, reported_setting);
         board_audio_update(ms, s.setting[ALARM_SOUND]);
         const bool irq = rtc_alarm_ok && ds3232_alarm_pending();
         if (irq || updated || ms - last_alarm_check >= 200) {
@@ -283,7 +337,7 @@ void app_main(void)
                 last_alarm_day = day;
                 last_alarm_setting = alarm_setting;
                 board_audio_start(ms);
-                ESP_LOGI(TAG, "Houston alarm %02d:%02d", hour, minute);
+                serial_debug_alarm_triggered(hour, minute, s.setting[ALARM_SOUND]);
             }
             const time_t utc = time(NULL);
             if (rtc_valid && s.available && (updated || irq || triggered || utc >= alarm_utc ||

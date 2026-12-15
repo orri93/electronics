@@ -1,0 +1,6 @@
+#pragma once
+
+// Generated at build time from version_info.h.in by version_info.cmake. Do not edit.
+#define FIRMWARE_VERSION "@FIRMWARE_VERSION@"
+#define FIRMWARE_GIT_REVISION "@FIRMWARE_GIT_REVISION@"
+#define FIRMWARE_BUILD_TIME "@FIRMWARE_BUILD_TIME@"
