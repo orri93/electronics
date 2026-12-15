@@ -14,15 +14,23 @@ idf.py build
 
 In **World Clock**, enter the Wi-Fi SSID and password. Leave the SSID empty for RTC-only operation. The credentials are stored in the local, ignored `sdkconfig` and built into the firmware; do not share either with credentials configured. Project defaults select the 4 MB ESP32-WROOM-32UE-N4 flash size and two NTP servers. If you already have a generated `sdkconfig`, check **Serial flasher config → Flash size** and **Component config → LWIP → SNTP → Maximum number of SNTP servers**, since existing settings take precedence. Serial diagnostics are optional and on by default; see [Serial diagnostic output](#serial-diagnostic-output).
 
-When the board is connected to its 3.3 V UART programming interface, replace `COMx` with its port:
+### Flash and monitor
+
+If your 3.3 V UART adapter can control BOOT and RESET, replace `COMx` with its port and run:
 
 ```text
 idf.py -p COMx flash monitor
 ```
 
-To check that the right firmware was uploaded, compare the `diag: Firmware version <version>, git <sha>[-dirty], built <UTC time>` line in the monitor with your build. The version comes from [version.txt](version.txt) (edit it to release a new version; ESP-IDF also shows it as `App version` in the boot log). The git revision (with `-dirty` when tracked files have uncommitted changes) and the UTC build time are regenerated on every build, so commit before building a release. The `diag` line needs serial diagnostics to be enabled.
+If you use the BOOT and RESET buttons instead, don't wait for a prompt. In `idf.py menuconfig`, open **Serial flasher config**, set **Before flashing** to **No reset** and **After flashing** to **Stay in bootloader**, and save. Then:
 
-If your adapter does not control BOOT and RESET, hold BOOT, pulse RESET, then release BOOT to enter the bootloader. Reset normally to start the application.
+1. Hold **BOOT**, press and release **RESET** (EN), then release **BOOT**. The ESP32 stays in download mode until reset.
+2. Run `idf.py -p COMx -b 115200 flash`.
+3. After flashing succeeds, run `idf.py -p COMx monitor` and tap **RESET** without holding **BOOT** to start the application and see its boot log.
+
+If flashing still reports `No serial data received`, verify that `COMx` is the adapter's port and that the powered board and adapter share ground, with adapter TX connected to ESP32 RX and adapter RX connected to ESP32 TX.
+
+To check that the right firmware was uploaded, compare the `diag: Firmware version <version>, git <sha>[-dirty], built <UTC time>` line in the monitor with your build. The version comes from [version.txt](version.txt) (edit it to release a new version; ESP-IDF also shows it as `App version` in the boot log). The git revision (with `-dirty` when tracked files have uncommitted changes) and the UTC build time are regenerated on every build, so commit before building a release. The `diag` line needs serial diagnostics to be enabled.
 
 ## Serial diagnostic output
 
