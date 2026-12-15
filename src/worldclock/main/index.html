@@ -20,18 +20,24 @@ input[type="number"] { width: 3rem; }
   <div>Bangkok<strong id="bangkok">--:--</strong></div>
   <div>Iceland<strong id="iceland">--:--</strong></div>
 </section>
-<form action="/set/alarm">
+<form id="alarm-time" action="/set/alarm">
   <label>Houston alarm hour <input name="hour" type="number" min="0" max="23" required></label>
   <label>Minute <input name="minute" type="number" min="0" max="59" required></label>
   <button>Set</button>
 </form>
-<form action="/set/alarm-sound">
+<form id="alarm-enabled" action="/set/alarm-enabled">
+  <label>Alarm <select name="value">
+    <option value="1">On</option><option value="0">Off</option>
+  </select></label>
+  <button>Set</button>
+</form>
+<form id="alarm-sound" action="/set/alarm-sound">
   <label>Alarm sound <select id="sound" name="value">
     <option value="0">Beep</option><option value="1">Two Tone</option><option value="2">Siren</option>
   </select></label>
   <button>Set</button>
 </form>
-<form action="/set/brightness">
+<form id="brightness-form" action="/set/brightness">
   <label>Brightness <input id="brightness" name="value" type="range" min="0" max="7"></label>
   <output id="level" for="brightness"></output>
   <button>Set</button>
@@ -39,6 +45,10 @@ input[type="number"] { width: 3rem; }
 <p id="message" role="status"></p>
 <script>
 const forms = document.forms;
+const alarmTime = forms.namedItem('alarm-time');
+const alarmEnabled = forms.namedItem('alarm-enabled');
+const alarmSound = forms.namedItem('alarm-sound');
+const brightnessForm = forms.namedItem('brightness-form');
 const message = document.getElementById('message');
 const brightness = document.getElementById('brightness');
 const level = document.getElementById('level');
@@ -53,12 +63,13 @@ async function update() {
       const time = state[zone];
       document.getElementById(zone).textContent = time.available ? `${pad(time.hour)}:${pad(time.minute)}` : '--:--';
     }
-    if (!dirty.has(forms[0])) {
-      forms[0].elements.hour.value = state.alarm.hour;
-      forms[0].elements.minute.value = state.alarm.minute;
+    if (!dirty.has(alarmTime)) {
+      alarmTime.elements.hour.value = state.alarm.hour;
+      alarmTime.elements.minute.value = state.alarm.minute;
     }
-    if (!dirty.has(forms[1])) document.getElementById('sound').value = state.alarm.sound;
-    if (!dirty.has(forms[2])) level.value = brightness.value = state.brightness;
+    if (!dirty.has(alarmEnabled)) alarmEnabled.elements.value.value = state.alarm.enabled ? '1' : '0';
+    if (!dirty.has(alarmSound)) document.getElementById('sound').value = state.alarm.sound;
+    if (!dirty.has(brightnessForm)) level.value = brightness.value = state.brightness;
     if (message.textContent === 'Clock unreachable') message.textContent = '';
   } catch {
     message.textContent = 'Clock unreachable';

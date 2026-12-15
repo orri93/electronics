@@ -112,6 +112,11 @@ void serial_debug_alarm_changed(int hour, int minute)
     ESP_LOGI(TAG, "Alarm set to: %02d:%02d", hour, minute);
 }
 
+void serial_debug_alarm_enabled_changed(bool enabled)
+{
+    ESP_LOGI(TAG, "Alarm %s", enabled ? "enabled" : "disabled");
+}
+
 void serial_debug_alarm_sound_changed(int sound_id)
 {
     ESP_LOGI(TAG, "Alarm sound changed to ID: %d", sound_id);

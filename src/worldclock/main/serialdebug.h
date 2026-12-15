@@ -27,6 +27,7 @@ void serial_debug_time_synced(time_t epoch);
 void serial_debug_mode_changed(const char *mode);
 void serial_debug_brightness_changed(int brightness);
 void serial_debug_alarm_changed(int hour, int minute);
+void serial_debug_alarm_enabled_changed(bool enabled);
 void serial_debug_alarm_sound_changed(int sound_id);
 void serial_debug_alarm_triggered(int hour, int minute, int sound_id);
 
@@ -52,6 +53,7 @@ static inline void serial_debug_time_synced(time_t epoch) {}
 static inline void serial_debug_mode_changed(const char *mode) {}
 static inline void serial_debug_brightness_changed(int brightness) {}
 static inline void serial_debug_alarm_changed(int hour, int minute) {}
+static inline void serial_debug_alarm_enabled_changed(bool enabled) {}
 static inline void serial_debug_alarm_sound_changed(int sound_id) {}
 static inline void serial_debug_alarm_triggered(int hour, int minute, int sound_id) {}
 

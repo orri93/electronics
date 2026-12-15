@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-enum { DISPLAY_DASHES = -1, SOUND_COUNT = 3 };
+enum { DISPLAY_DASHES = -1, DISPLAY_ON = -2, DISPLAY_OFF = -3, SOUND_COUNT = 3 };
 
 void board_init(void);
 void board_display(int index, int value, int width, bool colon, int brightness);

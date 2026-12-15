@@ -109,17 +109,29 @@ esp_err_t ds3232_write(time_t utc)
     return write_reg(STATUS, (status & ~0x80) | 0x03); // Leave alarm flags unchanged.
 }
 
+static esp_err_t disable_alarm(uint8_t *ctrl)
+{
+    uint8_t status;
+    ESP_RETURN_ON_ERROR(read_regs(CONTROL, ctrl, 1), TAG, "read RTC control");
+    ESP_RETURN_ON_ERROR(write_reg(CONTROL, *ctrl & ~0x01), TAG, "disable alarm");
+    ESP_RETURN_ON_ERROR(read_regs(STATUS, &status, 1), TAG, "read alarm status");
+    return write_reg(STATUS, (status & ~0x01) | 0x02);
+}
+
+esp_err_t ds3232_disable_alarm(void)
+{
+    uint8_t ctrl;
+    return disable_alarm(&ctrl);
+}
+
 esp_err_t ds3232_set_alarm(time_t utc)
 {
-    uint8_t ctrl, status;
-    ESP_RETURN_ON_ERROR(read_regs(CONTROL, &ctrl, 1), TAG, "read RTC control");
-    ESP_RETURN_ON_ERROR(write_reg(CONTROL, ctrl & ~0x01), TAG, "disable alarm");
-    ESP_RETURN_ON_ERROR(read_regs(STATUS, &status, 1), TAG, "read alarm status");
-    ESP_RETURN_ON_ERROR(write_reg(STATUS, (status & ~0x01) | 0x02), TAG, "clear alarm flag");
     struct tm t;
     if (utc < 0 || !gmtime_r(&utc, &t)) {
         return ESP_ERR_INVALID_ARG;
     }
+    uint8_t ctrl;
+    ESP_RETURN_ON_ERROR(disable_alarm(&ctrl), TAG, "disarm previous alarm");
     const uint8_t data[] = {ALARM1, bcd(t.tm_sec), bcd(t.tm_min), bcd(t.tm_hour), bcd(t.tm_mday)};
     ESP_RETURN_ON_ERROR(i2c_master_transmit(rtc, data, sizeof(data), 50), TAG, "write UTC alarm");
     ESP_RETURN_ON_ERROR(write_reg(CONTROL, ctrl | 0x01), TAG, "enable alarm");

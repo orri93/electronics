@@ -15,11 +15,12 @@
 #include "web.h"
 #include "serialdebug.h"
 
-enum { SHOW_TIME, SHOW_DATE, SET_HOUR, SET_MINUTE, SET_SOUND, SET_BRIGHTNESS, SHOW_IP, MODE_COUNT };
+enum { SHOW_TIME, SHOW_DATE, SET_HOUR, SET_MINUTE, SET_SOUND, SET_BRIGHTNESS, SET_ALARM_ENABLED,
+       SHOW_IP, MODE_COUNT };
 enum { SNTP_SYNC_INTERVAL_MS = 60000 };
 static const char *TAG = "worldclock";
 static portMUX_TYPE state_lock = portMUX_INITIALIZER_UNLOCKED;
-static int settings[SETTING_COUNT] = {[ALARM_HOUR] = 7, [BRIGHTNESS] = 7};
+static int settings[SETTING_COUNT] = {[ALARM_HOUR] = 7, [BRIGHTNESS] = 7, [ALARM_ENABLED] = 1};
 static bool time_valid, ever_connected;
 static atomic_bool synced, online;
 static atomic_int last_disconnect_reason;
@@ -122,7 +123,8 @@ static const char *mode_name(int mode)
     static const char *const names[] = {
         [SHOW_TIME] = "Show Hour Minutes", [SHOW_DATE] = "Show Date", [SET_HOUR] = "Set Alarm Hour",
         [SET_MINUTE] = "Set Alarm Minute", [SET_SOUND] = "Set Alarm Sound",
-        [SET_BRIGHTNESS] = "Set Brightness", [SHOW_IP] = "Show WiFi Status",
+        [SET_BRIGHTNESS] = "Set Brightness", [SET_ALARM_ENABLED] = "Set Alarm On/Off",
+        [SHOW_IP] = "Show WiFi Status",
     };
     return mode >= 0 && mode < MODE_COUNT ? names[mode] : "Unknown Mode";
 }
@@ -138,17 +140,20 @@ static void report_setting_changes(const int *current, int *reported)
     if (current[ALARM_SOUND] != reported[ALARM_SOUND]) {
         serial_debug_alarm_sound_changed(current[ALARM_SOUND]);
     }
+    if (current[ALARM_ENABLED] != reported[ALARM_ENABLED]) {
+        serial_debug_alarm_enabled_changed(current[ALARM_ENABLED]);
+    }
     memcpy(reported, current, sizeof(int) * SETTING_COUNT);
 }
 
 static void rotate_setting(int mode, int delta)
 {
-    if (!delta || mode < SET_HOUR || mode > SET_BRIGHTNESS) {
+    if (!delta || mode < SET_HOUR || mode > SET_ALARM_ENABLED) {
         return;
     }
     const clock_setting_t setting = mode - SET_HOUR;
     static const int max[] = {[ALARM_HOUR] = 23, [ALARM_MINUTE] = 59,
-                              [ALARM_SOUND] = SOUND_COUNT - 1, [BRIGHTNESS] = 7};
+                              [ALARM_SOUND] = SOUND_COUNT - 1, [BRIGHTNESS] = 7, [ALARM_ENABLED] = 1};
     portENTER_CRITICAL(&state_lock);
     const int value = settings[setting] + delta;
     settings[setting] = value < 0 ? 0 : value > max[setting] ? max[setting] : value;
@@ -186,6 +191,9 @@ static void render(int mode, uint32_t ms, const clock_status_t *s)
     case SET_BRIGHTNESS:
         values[0] = setting[BRIGHTNESS];
         width = 2;
+        break;
+    case SET_ALARM_ENABLED:
+        values[0] = setting[ALARM_ENABLED] ? DISPLAY_ON : DISPLAY_OFF;
         break;
     case SHOW_IP: {
         esp_netif_ip_info_t info;
@@ -261,6 +269,8 @@ void app_main(void)
         memcpy(reported_setting, initial.setting, sizeof(reported_setting));
     }
     time_t alarm_utc = -1;
+    bool alarm_was_enabled = true;
+    uint32_t last_alarm_disable = 0;
     bool button_raw = false, button_stable = false, attempted = false;
     bool sntp_started = false, sntp_attempted = false;
     uint32_t button_changed = 0, last_wifi = 0, last_sntp = 0, last_display = 0, last_alarm_check = 0;
@@ -322,9 +332,29 @@ void app_main(void)
         clock_status_t s;
         worldclock_status(&s);
         report_setting_changes(s.setting, reported_setting);
-        board_audio_update(ms, s.setting[ALARM_SOUND]);
-        const bool irq = rtc_alarm_ok && ds3232_alarm_pending();
-        if (irq || updated || ms - last_alarm_check >= 200) {
+        const bool alarm_enabled = s.setting[ALARM_ENABLED];
+        const bool alarm_enabled_changed = alarm_enabled != alarm_was_enabled;
+        alarm_was_enabled = alarm_enabled;
+        if (!alarm_enabled) {
+            if (alarm_enabled_changed) {
+                board_audio_stop();
+                rtc_alarm_ok = false;
+                armed_hour = -1;
+            }
+            if (rtc_present && (alarm_enabled_changed ||
+                                (rtc_alarm_fault && ms - last_alarm_disable >= 60000))) {
+                last_alarm_disable = ms;
+                const esp_err_t err = ds3232_disable_alarm();
+                rtc_alarm_fault = err != ESP_OK;
+                if (rtc_alarm_fault) {
+                    ESP_LOGW(TAG, "Disarm RTC alarm: %s (software alarm is off)", esp_err_to_name(err));
+                }
+            }
+        } else {
+            board_audio_update(ms, s.setting[ALARM_SOUND]);
+        }
+        const bool irq = alarm_enabled && rtc_alarm_ok && ds3232_alarm_pending();
+        if (alarm_enabled && (alarm_enabled_changed || irq || updated || ms - last_alarm_check >= 200)) {
             last_alarm_check = ms;
             const struct tm *local = &s.zone[HOUSTON];
             const int day = local->tm_year * 366 + local->tm_yday;

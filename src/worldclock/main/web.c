@@ -24,13 +24,13 @@ static esp_err_t status_get(httpd_req_t *req)
         "{\"houston\":{\"hour\":%d,\"minute\":%d,\"available\":%s},"
         "\"bangkok\":{\"hour\":%d,\"minute\":%d,\"available\":%s},"
         "\"iceland\":{\"hour\":%d,\"minute\":%d,\"available\":%s},"
-        "\"alarm\":{\"hour\":%d,\"minute\":%d,\"sound\":%d,\"soundCount\":%d},"
+        "\"alarm\":{\"hour\":%d,\"minute\":%d,\"sound\":%d,\"soundCount\":%d,\"enabled\":%s},"
         "\"brightness\":%d}",
         s.zone[HOUSTON].tm_hour, s.zone[HOUSTON].tm_min, available,
         s.zone[BANGKOK].tm_hour, s.zone[BANGKOK].tm_min, available,
         s.zone[ICELAND].tm_hour, s.zone[ICELAND].tm_min, available,
         s.setting[ALARM_HOUR], s.setting[ALARM_MINUTE], s.setting[ALARM_SOUND],
-        SOUND_COUNT, s.setting[BRIGHTNESS]);
+        SOUND_COUNT, s.setting[ALARM_ENABLED] ? "true" : "false", s.setting[BRIGHTNESS]);
     if (n < 0 || n >= sizeof(json)) {
         return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Status unavailable");
     }
@@ -76,9 +76,10 @@ static esp_err_t setting_post(httpd_req_t *req)
     form[read] = '\0';
     const clock_setting_t setting = *(const clock_setting_t *)req->user_ctx;
     int value, minute = 0;
+    const int max = setting == ALARM_ENABLED ? 1 : setting == BRIGHTNESS ? 7 : SOUND_COUNT - 1;
     const bool valid = setting == ALARM_HOUR ?
         form_number(form, "hour", 23, &value) && form_number(form, "minute", 59, &minute) :
-        form_number(form, "value", setting == BRIGHTNESS ? 7 : SOUND_COUNT - 1, &value);
+        form_number(form, "value", max, &value);
     if (!valid) {
         return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Invalid setting");
     }
@@ -90,10 +91,12 @@ static esp_err_t setting_post(httpd_req_t *req)
 esp_err_t web_start(void)
 {
     static clock_setting_t alarm = ALARM_HOUR, brightness = BRIGHTNESS, sound = ALARM_SOUND;
+    static clock_setting_t enabled = ALARM_ENABLED;
     const httpd_uri_t routes[] = {
         {.uri = "/", .method = HTTP_GET, .handler = root},
         {.uri = "/status", .method = HTTP_GET, .handler = status_get},
         {.uri = "/set/alarm", .method = HTTP_POST, .handler = setting_post, .user_ctx = &alarm},
+        {.uri = "/set/alarm-enabled", .method = HTTP_POST, .handler = setting_post, .user_ctx = &enabled},
         {.uri = "/set/brightness", .method = HTTP_POST, .handler = setting_post, .user_ctx = &brightness},
         {.uri = "/set/alarm-sound", .method = HTTP_POST, .handler = setting_post, .user_ctx = &sound},
     };

@@ -71,6 +71,12 @@ void board_display(int index, int value, int width, bool colon, int brightness)
         for (int i = 1; i <= 4; ++i) {
             data[i] = 0x40;
         }
+    } else if (value == DISPLAY_ON) {
+        data[2] = digits[0]; // O
+        data[3] = 0x54; // n
+    } else if (value == DISPLAY_OFF) {
+        data[1] = digits[0];
+        data[2] = data[3] = 0x71; // F
     } else {
         for (int pos = 0; pos < 4 && (pos < width || value); ++pos, value /= 10) {
             data[4 - pos] = digits[value % 10];

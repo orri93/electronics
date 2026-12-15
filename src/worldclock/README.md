@@ -68,9 +68,9 @@ The console baud rate is the ESP-IDF console setting (115200 by default; **Compo
 
 ## Operation
 
-- Press the encoder or the PCB's Mode button to cycle through time, date (MM:DD), alarm hour, alarm minute, alarm sound, brightness, and Wi-Fi/IP display. Rotate the encoder to adjust the selected setting.
-- The alarm uses Houston local time and defaults to 07:00. A button press silences it (and advances the mode); it also stops automatically after one minute. The alarm is skipped if its local time does not exist on spring-forward day and does not repeat during the repeated fall-back hour.
-- On the same trusted LAN, open the HTTP address printed in the serial monitor or shown in the Wi-Fi mode (first three octets, then the last octet). The page shows all three clocks and lets you change the alarm, sound, and brightness. It is not authenticated; do not expose it to the internet. Settings reset on reboot, as in the Arduino sketch.
+- Press the encoder or the PCB's Mode button to cycle through time, date (MM:DD), alarm hour, alarm minute, alarm sound, brightness, alarm On/Off, and Wi-Fi/IP display. In the alarm On/Off mode, the top display reads `On` or `OFF`. Turn the encoder counterclockwise to disable the alarm, or clockwise to re-enable it without changing its time or sound.
+- The alarm uses Houston local time and defaults to enabled at 07:00. Turning the alarm off stops any ringing and prevents future alarms until it is turned back on or the clock restarts. A button press only silences the current alarm (and advances the mode); ringing also stops automatically after one minute. The alarm is skipped if its local time does not exist on spring-forward day and does not repeat during the repeated fall-back hour.
+- On the same trusted LAN, open the HTTP address printed in the serial monitor or shown in the Wi-Fi mode (first three octets, then the last octet). The page shows all three clocks and lets you change the alarm, sound, and brightness. Select **Off** or **On** under **Alarm** and click **Set** to disable or enable it. It is not authenticated; do not expose it to the internet. Settings reset on reboot, as in the Arduino sketch.
 - SNTP synchronizes system UTC and writes it to the DS3232. On a subsequent boot with no Wi-Fi, a valid battery-backed RTC seeds the system clock. With neither a valid RTC nor SNTP, the clocks show dashes and the alarm does not run. The firmware programs Alarm 1 in UTC and also checks Houston time in software.
 
 ## Board bring-up
@@ -78,6 +78,7 @@ The console baud rate is the ESP-IDF console setting (115200 by default; **Compo
 1. Check that the LED flashes green, then red, and that all three displays acknowledge in the serial log (look for any `TM1637 ... did not acknowledge` warnings).
 2. With Wi-Fi configured, verify SNTP sync and compare all three times. Power cycle without Wi-Fi and check that all three times recover from the RTC.
 3. Cycle the display modes, adjust brightness, and set an alarm a minute ahead in Houston. Verify sound on GPIO25 and silence it with a button press. Repeat the setting change from the web page.
+4. Set an alarm a minute ahead and turn it off with the encoder. Verify it does not ring at the scheduled time. Turn it back on from the web page, check the time and sound were retained, then set it a minute ahead again. While it rings, turn it off from the web page and verify the sound stops.
 
 The host-side [clock tests](tests/clock_time_test.c) cover DST transitions, alarm scheduling, and date rollover without the board. From the project directory on a POSIX host:
 
