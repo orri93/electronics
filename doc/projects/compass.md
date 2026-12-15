@@ -6,7 +6,7 @@ Functional Diagram
 
 ```mermaid
 graph LR
-A(Sensor) <--> B[MCU] --> C[[Expander]] --> D[[LEDs]]
+A(Sensor) <--> B[MCU] --> D[[LEDs]]
   B --> E[[Display]]
 ```
 
