@@ -12,5 +12,5 @@ typedef struct {
 } clock_status_t;
 
 void worldclock_status(clock_status_t *status);
-void worldclock_set(clock_setting_t setting, int value, int minute);
+esp_err_t worldclock_set(clock_setting_t setting, int value, int minute);
 esp_err_t web_start(void);

@@ -84,7 +84,7 @@ for (const form of forms) {
       const response = await fetch(form.action, {method: 'POST', body: new URLSearchParams(new FormData(form))});
       if (!response.ok) throw new Error(response.status);
       dirty.delete(form);
-      message.textContent = 'Saved until restart';
+      message.textContent = 'Saved to flash';
     } catch {
       message.textContent = 'Could not save setting';
     }

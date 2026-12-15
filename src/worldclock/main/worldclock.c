@@ -8,7 +8,9 @@
 #include "esp_timer.h"
 #include "esp_wifi.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
+#include "nvs_flash.h"
 #include "sdkconfig.h"
 #include "board.h"
 #include "rtc.h"
@@ -17,10 +19,20 @@
 
 enum { SHOW_TIME, SHOW_DATE, SET_HOUR, SET_MINUTE, SET_SOUND, SET_BRIGHTNESS, SET_ALARM_ENABLED,
        SHOW_IP, MODE_COUNT };
-enum { SNTP_SYNC_INTERVAL_MS = 60000 };
+enum { SNTP_SYNC_INTERVAL_MS = 60000, SETTINGS_SAVE_DELAY_US = 1000000 };
 static const char *TAG = "worldclock";
-static portMUX_TYPE state_lock = portMUX_INITIALIZER_UNLOCKED;
-static int settings[SETTING_COUNT] = {[ALARM_HOUR] = 7, [BRIGHTNESS] = 7, [ALARM_ENABLED] = 1};
+static const char *SETTINGS_KEY = "settings_v1";
+static const uint8_t setting_max[SETTING_COUNT] = {
+    [ALARM_HOUR] = 23, [ALARM_MINUTE] = 59, [ALARM_SOUND] = SOUND_COUNT - 1,
+    [BRIGHTNESS] = 7, [ALARM_ENABLED] = 1,
+};
+static StaticSemaphore_t state_lock_storage;
+static SemaphoreHandle_t state_lock;
+// The v1 flash record stores one byte per clock_setting_t, in enum order.
+static uint8_t settings[SETTING_COUNT] = {[ALARM_HOUR] = 7, [BRIGHTNESS] = 7, [ALARM_ENABLED] = 1};
+static nvs_handle_t settings_nvs;
+static esp_err_t settings_storage_error;
+static int64_t settings_save_at;
 static bool time_valid, ever_connected;
 static atomic_bool synced, online;
 static atomic_int last_disconnect_reason;
@@ -29,28 +41,78 @@ static esp_netif_t *station;
 void worldclock_status(clock_status_t *status)
 {
     *status = (clock_status_t){0};
-    portENTER_CRITICAL(&state_lock);
+    xSemaphoreTake(state_lock, portMAX_DELAY);
     const bool valid = time_valid;
-    memcpy(status->setting, settings, sizeof(settings));
-    portEXIT_CRITICAL(&state_lock);
+    for (int i = 0; i < SETTING_COUNT; ++i) {
+        status->setting[i] = settings[i];
+    }
+    xSemaphoreGive(state_lock);
     status->available = valid && clock_times(time(NULL), status->zone);
 }
 
-void worldclock_set(clock_setting_t setting, int value, int minute)
+static void load_settings(void)
 {
-    portENTER_CRITICAL(&state_lock);
-    settings[setting] = value;
-    if (setting == ALARM_HOUR) {
-        settings[ALARM_MINUTE] = minute;
+    settings_storage_error = nvs_flash_init();
+    if (settings_storage_error == ESP_OK) {
+        settings_storage_error = nvs_open("worldclock", NVS_READWRITE, &settings_nvs);
     }
-    portEXIT_CRITICAL(&state_lock);
+    if (settings_storage_error != ESP_OK) {
+        ESP_LOGE(TAG, "Settings storage unavailable: %s", esp_err_to_name(settings_storage_error));
+        return;
+    }
+
+    uint8_t stored[SETTING_COUNT];
+    size_t size = sizeof(stored);
+    const esp_err_t err = nvs_get_blob(settings_nvs, SETTINGS_KEY, stored, &size);
+    if (err == ESP_ERR_NVS_NOT_FOUND) {
+        return;
+    }
+    if (err != ESP_OK || size != sizeof(stored)) {
+        ESP_LOGW(TAG, "Could not load settings; using defaults: %s",
+                 esp_err_to_name(err == ESP_OK ? ESP_ERR_INVALID_SIZE : err));
+        return;
+    }
+    for (int i = 0; i < SETTING_COUNT; ++i) {
+        if (stored[i] > setting_max[i]) {
+            ESP_LOGW(TAG, "Invalid stored setting %d; using defaults", i);
+            return;
+        }
+    }
+    memcpy(settings, stored, sizeof(settings));
+}
+
+static esp_err_t save_settings(const uint8_t *values)
+{
+    ESP_RETURN_ON_ERROR(settings_storage_error, TAG, "Settings storage unavailable");
+    ESP_RETURN_ON_ERROR(nvs_set_blob(settings_nvs, SETTINGS_KEY, values, sizeof(settings)),
+                        TAG, "Write settings");
+    ESP_RETURN_ON_ERROR(nvs_commit(settings_nvs), TAG, "Commit settings");
+    return ESP_OK;
+}
+
+esp_err_t worldclock_set(clock_setting_t setting, int value, int minute)
+{
+    xSemaphoreTake(state_lock, portMAX_DELAY);
+    uint8_t next[SETTING_COUNT];
+    memcpy(next, settings, sizeof(next));
+    next[setting] = value;
+    if (setting == ALARM_HOUR) {
+        next[ALARM_MINUTE] = minute;
+    }
+    const esp_err_t err = save_settings(next);
+    if (err == ESP_OK) {
+        memcpy(settings, next, sizeof(settings));
+        settings_save_at = 0;
+    }
+    xSemaphoreGive(state_lock);
+    return err;
 }
 
 static void mark_time_valid(void)
 {
-    portENTER_CRITICAL(&state_lock);
+    xSemaphoreTake(state_lock, portMAX_DELAY);
     time_valid = true;
-    portEXIT_CRITICAL(&state_lock);
+    xSemaphoreGive(state_lock);
 }
 
 static void sync_callback(struct timeval *tv)
@@ -146,18 +208,25 @@ static void report_setting_changes(const int *current, int *reported)
     memcpy(reported, current, sizeof(int) * SETTING_COUNT);
 }
 
-static void rotate_setting(int mode, int delta)
+static void update_encoder_settings(int mode, int delta)
 {
-    if (!delta || mode < SET_HOUR || mode > SET_ALARM_ENABLED) {
-        return;
+    xSemaphoreTake(state_lock, portMAX_DELAY);
+    const int64_t now = esp_timer_get_time();
+    if (delta && mode >= SET_HOUR && mode <= SET_ALARM_ENABLED) {
+        const clock_setting_t setting = mode - SET_HOUR;
+        const int value = settings[setting] + delta;
+        const int bounded = value < 0 ? 0 : value > setting_max[setting] ? setting_max[setting] : value;
+        if (bounded != settings[setting]) {
+            settings[setting] = bounded;
+            settings_save_at = now + SETTINGS_SAVE_DELAY_US;
+        }
     }
-    const clock_setting_t setting = mode - SET_HOUR;
-    static const int max[] = {[ALARM_HOUR] = 23, [ALARM_MINUTE] = 59,
-                              [ALARM_SOUND] = SOUND_COUNT - 1, [BRIGHTNESS] = 7, [ALARM_ENABLED] = 1};
-    portENTER_CRITICAL(&state_lock);
-    const int value = settings[setting] + delta;
-    settings[setting] = value < 0 ? 0 : value > max[setting] ? max[setting] : value;
-    portEXIT_CRITICAL(&state_lock);
+    if (settings_save_at && now >= settings_save_at) {
+        settings_save_at = 0;
+        // Keep local controls usable if flash cannot be written; save_settings logs the error.
+        save_settings(settings);
+    }
+    xSemaphoreGive(state_lock);
 }
 
 static void render(int mode, uint32_t ms, const clock_status_t *s)
@@ -224,6 +293,8 @@ void app_main(void)
 {
     board_init();
     serial_debug_initiate();
+    state_lock = xSemaphoreCreateMutexStatic(&state_lock_storage);
+    load_settings();
 
     serial_debug_rtc_init_begin("DS3232");
     const esp_err_t rtc_error = ds3232_init();
@@ -269,7 +340,7 @@ void app_main(void)
         memcpy(reported_setting, initial.setting, sizeof(reported_setting));
     }
     time_t alarm_utc = -1;
-    bool alarm_was_enabled = true;
+    bool alarm_was_enabled = true; // Disarm the RTC on the first pass if settings load as off.
     uint32_t last_alarm_disable = 0;
     bool button_raw = false, button_stable = false, attempted = false;
     bool sntp_started = false, sntp_attempted = false;
@@ -291,7 +362,7 @@ void app_main(void)
                 serial_debug_mode_changed(mode_name(mode));
             }
         }
-        rotate_setting(mode, delta);
+        update_encoder_settings(mode, delta);
 
         const bool connected = atomic_load(&online);
         if (connected) {

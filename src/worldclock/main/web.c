@@ -83,7 +83,9 @@ static esp_err_t setting_post(httpd_req_t *req)
     if (!valid) {
         return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Invalid setting");
     }
-    worldclock_set(setting, value, minute);
+    if (worldclock_set(setting, value, minute) != ESP_OK) {
+        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Could not save setting to flash");
+    }
     httpd_resp_set_status(req, "204 No Content");
     return httpd_resp_send(req, NULL, 0);
 }
