@@ -20,7 +20,6 @@ void serial_debug_rtc_init_begin(const char *rtc_type);
 void serial_debug_rtc_probe_result(bool connected, bool running);
 void serial_debug_rtc_not_running(void);
 void serial_debug_rtc_epoch_read(time_t epoch);
-void serial_debug_rtc_alarm_armed(int pin, time_t utc);
 
 void serial_debug_time_synced(time_t epoch);
 
@@ -46,7 +45,6 @@ static inline void serial_debug_rtc_init_begin(const char *rtc_type) {}
 static inline void serial_debug_rtc_probe_result(bool connected, bool running) {}
 static inline void serial_debug_rtc_not_running(void) {}
 static inline void serial_debug_rtc_epoch_read(time_t epoch) {}
-static inline void serial_debug_rtc_alarm_armed(int pin, time_t utc) {}
 
 static inline void serial_debug_time_synced(time_t epoch) {}
 

@@ -72,7 +72,7 @@ The console baud rate is the ESP-IDF console setting (115200 by default; **Compo
 - The alarm uses Houston local time and defaults to enabled at 07:00. Turning the alarm off stops any ringing and prevents future alarms until it is turned back on, even after a restart. While the alarm rings, a button press only silences it and does not change the mode; when it is silent, a press advances the mode. Ringing also stops automatically after one minute. The alarm is skipped if its local time does not exist on spring-forward day and does not repeat during the repeated fall-back hour.
 - On the same trusted LAN, open the HTTP address printed in the serial monitor or shown in the Wi-Fi mode (first three octets, then the last octet). The page shows all three clocks and lets you change the alarm, sound, and brightness. Select **Off** or **On** under **Alarm** and click **Set** to disable or enable it. It is not authenticated; do not expose it to the internet.
 - The ESP32 saves alarm time, alarm On/Off, alarm sound, and brightness in flash (NVS) and restores them on boot, including offline. The web page confirms a successful flash save. Encoder changes take effect immediately and are saved after one second without further changes; wait before resetting or powering off. A full flash erase clears the saved settings.
-- SNTP synchronizes system UTC and writes it to the DS3232. On a subsequent boot with no Wi-Fi, a valid battery-backed RTC seeds the system clock. With neither a valid RTC nor SNTP, the clocks show dashes and the alarm does not run. The firmware programs Alarm 1 in UTC and also checks Houston time in software.
+- SNTP synchronizes system UTC and writes it to the DS3232. The DS3232 is optional: the firmware probes it at startup and uses it only if it responds. On a subsequent boot with no Wi-Fi or internet, a valid battery-backed RTC seeds the system clock, and the alarm keeps working. While no SNTP sync has happened for an hour (for example during an internet outage), the firmware re-reads the RTC once an hour to correct drift in the ESP32's clock. The red fault LED pattern is shown only when an RTC is fitted but cannot be read or written; a board without an RTC does not show it. With neither a valid RTC nor SNTP, the clocks show dashes and the alarm does not run. The alarm is checked in software against Houston time; the DS3232's own alarm output is not used.
 
 ## Board bring-up
 
@@ -82,7 +82,7 @@ The console baud rate is the ESP-IDF console setting (115200 by default; **Compo
 4. Set an alarm a minute ahead and turn it off with the encoder. Verify it does not ring at the scheduled time. Turn it back on from the web page, check the time and sound were retained, then set it a minute ahead again. While it rings, turn it off from the web page and verify the sound stops.
 5. From the web page, save a non-default alarm time, sound, and brightness with the alarm off. Power cycle the board and verify all four settings are retained. Change them with the encoder, wait at least one second after the last change, and repeat the power-cycle check.
 
-The host-side [clock tests](tests/clock_time_test.c) cover DST transitions, alarm scheduling, and date rollover without the board. From the project directory on a POSIX host:
+The host-side [clock tests](tests/clock_time_test.c) cover DST transitions and date rollover without the board. From the project directory on a POSIX host:
 
 ```text
 cc -std=c17 -Wall -Wextra -Werror tests/clock_time_test.c -o clock_time_test

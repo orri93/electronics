@@ -1,12 +1,11 @@
 #include <stdbool.h>
 #include <stdint.h>
-#include "driver/gpio.h"
 #include "driver/i2c_master.h"
 #include "esp_check.h"
 #include "rtc.h"
 #include "serialdebug.h"
 
-enum { CONTROL = 0x0e, STATUS = 0x0f, ALARM1 = 0x07, RTC_INTERRUPT = GPIO_NUM_27 };
+enum { CONTROL = 0x0e, STATUS = 0x0f };
 static const char *TAG = "rtc";
 static i2c_master_dev_handle_t rtc;
 
@@ -33,11 +32,6 @@ static uint8_t bcd(int value)
 
 esp_err_t ds3232_init(void)
 {
-    const gpio_config_t irq = {
-        .pin_bit_mask = 1ULL << RTC_INTERRUPT, .mode = GPIO_MODE_INPUT,
-        .pull_up_en = GPIO_PULLUP_ENABLE,
-    };
-    ESP_RETURN_ON_ERROR(gpio_config(&irq), TAG, "configure INT/SQW");
     const i2c_master_bus_config_t bus_config = {
         .i2c_port = I2C_NUM_0, .sda_io_num = GPIO_NUM_21, .scl_io_num = GPIO_NUM_22,
         .clk_source = I2C_CLK_SRC_DEFAULT, .glitch_ignore_cnt = 7,
@@ -56,7 +50,7 @@ esp_err_t ds3232_init(void)
         serial_debug_rtc_not_running();
     }
     ESP_RETURN_ON_ERROR(probe, TAG, "probe DS3232");
-    // Enable the oscillator and select interrupt mode, with both alarms initially off.
+    // Enable the oscillator and keep the alarms off, which also leaves INT/SQW idle.
     return write_reg(CONTROL, (ctrl & ~0x83) | 0x04);
 }
 
@@ -107,39 +101,4 @@ esp_err_t ds3232_write(time_t utc)
     uint8_t status;
     ESP_RETURN_ON_ERROR(read_regs(STATUS, &status, 1), TAG, "read RTC status");
     return write_reg(STATUS, (status & ~0x80) | 0x03); // Leave alarm flags unchanged.
-}
-
-static esp_err_t disable_alarm(uint8_t *ctrl)
-{
-    uint8_t status;
-    ESP_RETURN_ON_ERROR(read_regs(CONTROL, ctrl, 1), TAG, "read RTC control");
-    ESP_RETURN_ON_ERROR(write_reg(CONTROL, *ctrl & ~0x01), TAG, "disable alarm");
-    ESP_RETURN_ON_ERROR(read_regs(STATUS, &status, 1), TAG, "read alarm status");
-    return write_reg(STATUS, (status & ~0x01) | 0x02);
-}
-
-esp_err_t ds3232_disable_alarm(void)
-{
-    uint8_t ctrl;
-    return disable_alarm(&ctrl);
-}
-
-esp_err_t ds3232_set_alarm(time_t utc)
-{
-    struct tm t;
-    if (utc < 0 || !gmtime_r(&utc, &t)) {
-        return ESP_ERR_INVALID_ARG;
-    }
-    uint8_t ctrl;
-    ESP_RETURN_ON_ERROR(disable_alarm(&ctrl), TAG, "disarm previous alarm");
-    const uint8_t data[] = {ALARM1, bcd(t.tm_sec), bcd(t.tm_min), bcd(t.tm_hour), bcd(t.tm_mday)};
-    ESP_RETURN_ON_ERROR(i2c_master_transmit(rtc, data, sizeof(data), 50), TAG, "write UTC alarm");
-    ESP_RETURN_ON_ERROR(write_reg(CONTROL, ctrl | 0x01), TAG, "enable alarm");
-    serial_debug_rtc_alarm_armed(RTC_INTERRUPT, utc);
-    return ESP_OK;
-}
-
-bool ds3232_alarm_pending(void)
-{
-    return gpio_get_level(RTC_INTERRUPT) == 0;
 }

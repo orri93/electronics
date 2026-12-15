@@ -19,7 +19,7 @@
 
 enum { SHOW_TIME, SHOW_DATE, SET_HOUR, SET_MINUTE, SET_SOUND, SET_BRIGHTNESS, SET_ALARM_ENABLED,
        SHOW_IP, MODE_COUNT };
-enum { SNTP_SYNC_INTERVAL_MS = 60000, SETTINGS_SAVE_DELAY_US = 1000000 };
+enum { SNTP_SYNC_INTERVAL_MS = 60000, RTC_RESYNC_INTERVAL_MS = 3600000, SETTINGS_SAVE_DELAY_US = 1000000 };
 static const char *TAG = "worldclock";
 static const char *SETTINGS_KEY = "settings_v1";
 static const uint8_t setting_max[SETTING_COUNT] = {
@@ -113,6 +113,16 @@ static void mark_time_valid(void)
     xSemaphoreTake(state_lock, portMAX_DELAY);
     time_valid = true;
     xSemaphoreGive(state_lock);
+}
+
+static esp_err_t set_clock_from_rtc(void)
+{
+    time_t utc;
+    ESP_RETURN_ON_ERROR(ds3232_read(&utc), TAG, "Read RTC");
+    ESP_RETURN_ON_FALSE(settimeofday(&(struct timeval){.tv_sec = utc}, NULL) == 0, ESP_FAIL, TAG,
+                        "settimeofday failed");
+    mark_time_valid();
+    return ESP_OK;
 }
 
 static void sync_callback(struct timeval *tv)
@@ -300,17 +310,13 @@ void app_main(void)
     const esp_err_t rtc_error = ds3232_init();
     const bool rtc_present = rtc_error == ESP_OK;
     bool rtc_valid = false;
-    bool rtc_alarm_ok = false, rtc_alarm_fault = false;
     if (rtc_present) {
-        time_t utc;
-        const esp_err_t err = ds3232_read(&utc);
-        if (err == ESP_OK && settimeofday(&(struct timeval){.tv_sec = utc}, NULL) == 0) {
-            mark_time_valid();
-            rtc_valid = true;
-            serial_debug_rtc_epoch_read(utc);
+        const esp_err_t err = set_clock_from_rtc();
+        rtc_valid = err == ESP_OK;
+        if (rtc_valid) {
+            serial_debug_rtc_epoch_read(time(NULL));
         } else {
-            ESP_LOGW(TAG, "RTC could not seed the clock: %s", err == ESP_OK ?
-                     "settimeofday failed" : esp_err_to_name(err));
+            ESP_LOGW(TAG, "RTC could not seed the clock: %s", esp_err_to_name(err));
         }
     } else {
         ESP_LOGW(TAG, "RTC unavailable: %s", esp_err_to_name(rtc_error));
@@ -331,7 +337,6 @@ void app_main(void)
     serial_debug_startup_summary(rtc_present, wifi == ESP_OK, web_started);
 
     int mode = SHOW_TIME, last_alarm_day = -1, last_alarm_setting = -1;
-    int armed_hour = -1, armed_minute = -1;
     unsigned wifi_attempts = 0;
     int reported_setting[SETTING_COUNT];
     {
@@ -339,12 +344,9 @@ void app_main(void)
         worldclock_status(&initial);
         memcpy(reported_setting, initial.setting, sizeof(reported_setting));
     }
-    time_t alarm_utc = -1;
-    bool alarm_was_enabled = true; // Disarm the RTC on the first pass if settings load as off.
-    uint32_t last_alarm_disable = 0;
     bool attempted = false;
     bool sntp_started = false, sntp_attempted = false;
-    uint32_t last_wifi = 0, last_sntp = 0, last_display = 0, last_alarm_check = 0;
+    uint32_t last_wifi = 0, last_sntp = 0, last_display = 0, last_time_sync = 0;
     for (;;) {
         const uint32_t ms = esp_timer_get_time() / 1000;
         int delta = board_encoder_delta();
@@ -382,78 +384,50 @@ void app_main(void)
         }
         const bool updated = atomic_exchange(&synced, false);
         if (updated) {
+            last_time_sync = ms;
             mark_time_valid();
             serial_debug_time_synced(time(NULL));
             if (rtc_present) {
                 const esp_err_t err = ds3232_write(time(NULL));
                 rtc_valid = err == ESP_OK;
                 if (!rtc_valid) {
-                    rtc_alarm_ok = false;
                     ESP_LOGW(TAG, "RTC update: %s", esp_err_to_name(err));
                 }
+            }
+        } else if (rtc_present && ms - last_time_sync >= RTC_RESYNC_INTERVAL_MS) {
+            // No SNTP sync for a while (offline): correct drift in the ESP32 clock from the RTC.
+            last_time_sync = ms;
+            const esp_err_t err = set_clock_from_rtc();
+            rtc_valid = err == ESP_OK;
+            if (!rtc_valid) {
+                ESP_LOGW(TAG, "RTC resync: %s", esp_err_to_name(err));
             }
         }
 
         clock_status_t s;
         worldclock_status(&s);
         report_setting_changes(s.setting, reported_setting);
-        const bool alarm_enabled = s.setting[ALARM_ENABLED];
-        const bool alarm_enabled_changed = alarm_enabled != alarm_was_enabled;
-        alarm_was_enabled = alarm_enabled;
-        if (!alarm_enabled) {
-            if (alarm_enabled_changed) {
-                board_audio_stop();
-                rtc_alarm_ok = false;
-                armed_hour = -1;
-            }
-            if (rtc_present && (alarm_enabled_changed ||
-                                (rtc_alarm_fault && ms - last_alarm_disable >= 60000))) {
-                last_alarm_disable = ms;
-                const esp_err_t err = ds3232_disable_alarm();
-                rtc_alarm_fault = err != ESP_OK;
-                if (rtc_alarm_fault) {
-                    ESP_LOGW(TAG, "Disarm RTC alarm: %s (software alarm is off)", esp_err_to_name(err));
-                }
-            }
+        if (!s.setting[ALARM_ENABLED]) {
+            board_audio_stop();
         } else {
             board_audio_update(ms, s.setting[ALARM_SOUND]);
-        }
-        const bool irq = alarm_enabled && rtc_alarm_ok && ds3232_alarm_pending();
-        if (alarm_enabled && (alarm_enabled_changed || irq || updated || ms - last_alarm_check >= 200)) {
-            last_alarm_check = ms;
+            // The alarm only depends on system time, which the RTC or SNTP has set.
             const struct tm *local = &s.zone[HOUSTON];
             const int day = local->tm_year * 366 + local->tm_yday;
             const int hour = s.setting[ALARM_HOUR], minute = s.setting[ALARM_MINUTE];
             const int alarm_setting = hour * 60 + minute;
             const int fired_day = alarm_setting == last_alarm_setting ? last_alarm_day : -1;
-            const bool triggered = s.available && local->tm_hour == hour &&
-                                   local->tm_min == minute && day != fired_day;
-            if (triggered) {
+            if (s.available && local->tm_hour == hour && local->tm_min == minute && day != fired_day) {
                 last_alarm_day = day;
                 last_alarm_setting = alarm_setting;
                 board_audio_start(ms);
                 serial_debug_alarm_triggered(hour, minute, s.setting[ALARM_SOUND]);
             }
-            const time_t utc = time(NULL);
-            if (rtc_valid && s.available && (updated || irq || triggered || utc >= alarm_utc ||
-                                             hour != armed_hour || minute != armed_minute)) {
-                const time_t next = clock_next_alarm(utc, hour, minute, triggered ? day : fired_day);
-                const esp_err_t err = ds3232_set_alarm(next);
-                rtc_alarm_ok = err == ESP_OK;
-                rtc_alarm_fault = !rtc_alarm_ok;
-                if (!rtc_alarm_ok) {
-                    ESP_LOGW(TAG, "RTC alarm: %s (software alarm remains active)", esp_err_to_name(err));
-                }
-                alarm_utc = rtc_alarm_ok ? next : utc + 60;
-                armed_hour = hour;
-                armed_minute = minute;
-            }
         }
         if (ms - last_display >= 100) {
             last_display = ms;
             render(mode, ms, &s);
-            board_led(ms, connected, attempted && ms - last_wifi < 1600,
-                      !rtc_valid || rtc_alarm_fault);
+            board_led(ms, connected, attempted && ms - last_wifi < 1600, rtc_present && !rtc_valid);
         }
         vTaskDelay(pdMS_TO_TICKS(10) ? pdMS_TO_TICKS(10) : 1);
     }

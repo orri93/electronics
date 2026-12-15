@@ -1,6 +1,6 @@
 #include "clock_time.h"
 
-enum { HOUR_SECONDS = 3600, DAY_SECONDS = 86400 };
+enum { HOUR_SECONDS = 3600 };
 
 static int houston_offset(const struct tm *utc)
 {
@@ -23,35 +23,4 @@ bool clock_times(time_t utc, struct tm local[ZONE_COUNT])
     const time_t houston = utc + houston_offset(&local[ICELAND]) * HOUR_SECONDS;
     const time_t bangkok = utc + 7 * HOUR_SECONDS;
     return gmtime_r(&houston, &local[HOUSTON]) && gmtime_r(&bangkok, &local[BANGKOK]);
-}
-
-time_t clock_next_alarm(time_t utc, int hour, int minute, int last_day)
-{
-    struct tm zones[ZONE_COUNT];
-    if (!clock_times(utc, zones)) {
-        return -1;
-    }
-    const time_t houston = utc + houston_offset(&zones[ICELAND]) * HOUR_SECONDS;
-    const time_t midnight = houston - (houston % DAY_SECONDS + DAY_SECONDS) % DAY_SECONDS;
-
-    // Try both offsets so the repeated fall-back hour is handled explicitly.
-    for (int delta = 0; delta <= 2; ++delta) {
-        time_t best = -1;
-        for (int offset = -6; offset <= -5; ++offset) {
-            const time_t candidate = midnight + delta * DAY_SECONDS + (hour - offset) * HOUR_SECONDS + minute * 60;
-            if (candidate <= utc || !clock_times(candidate, zones)) {
-                continue;
-            }
-            const struct tm *actual = &zones[HOUSTON];
-            if (actual->tm_hour == hour && actual->tm_min == minute &&
-                actual->tm_year * 366 + actual->tm_yday != last_day &&
-                (best == -1 || candidate < best)) {
-                best = candidate;
-            }
-        }
-        if (best != -1) {
-            return best;
-        }
-    }
-    return -1;
 }

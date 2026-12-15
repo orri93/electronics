@@ -83,15 +83,6 @@ void serial_debug_rtc_epoch_read(time_t epoch)
     ESP_LOGI(TAG, "RTC epoch read at startup=%" PRId64, (int64_t)epoch);
 }
 
-void serial_debug_rtc_alarm_armed(int pin, time_t utc)
-{
-    struct tm t;
-    if (gmtime_r(&utc, &t)) {
-        ESP_LOGI(TAG, "RTC alarm armed (INT pin GPIO %d) for %02d:%02d UTC, epoch=%" PRId64,
-                 pin, t.tm_hour, t.tm_min, (int64_t)utc);
-    }
-}
-
 void serial_debug_time_synced(time_t epoch)
 {
     ESP_LOGI(TAG, "Time synchronized from NTP, epoch=%" PRId64, (int64_t)epoch);
