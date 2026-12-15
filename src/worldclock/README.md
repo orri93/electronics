@@ -12,7 +12,20 @@ idf.py menuconfig
 idf.py build
 ```
 
-In **World Clock**, enter the Wi-Fi SSID and password. Leave the SSID empty for RTC-only operation. The credentials are stored in the local, ignored `sdkconfig` and built into the firmware; do not share either with credentials configured. Project defaults select the 4 MB ESP32-WROOM-32UE-N4 flash size and two NTP servers. If you already have a generated `sdkconfig`, check **Serial flasher config → Flash size** and **Component config → LWIP → SNTP → Maximum number of SNTP servers**, since existing settings take precedence. Serial diagnostics are optional and on by default; see [Serial diagnostic output](#serial-diagnostic-output).
+### Wi-Fi credentials
+
+The ESP-IDF equivalent of the Arduino project's `secrets.h` is the local, git-ignored `sdkconfig`. The tracked [Kconfig.projbuild](main/Kconfig.projbuild) defines the `WORLDCLOCK_WIFI_SSID` and `WORLDCLOCK_WIFI_PASSWORD` options; they default to empty, which leaves the clock in RTC-only/offline mode.
+
+To configure Wi-Fi, run `idf.py menuconfig`, open **World Clock**, enter the SSID and password, and save. You can also edit the generated `sdkconfig` directly:
+
+```text
+CONFIG_WORLDCLOCK_WIFI_SSID="YourSSID"
+CONFIG_WORLDCLOCK_WIFI_PASSWORD="YourPassword"
+```
+
+Then build and flash the firmware. These credentials are compiled into the firmware image, so do not share your `sdkconfig` or built firmware. Do not put credentials in the tracked [sdkconfig.defaults](sdkconfig.defaults). If you delete `sdkconfig` to regenerate the project configuration, you will need to enter the credentials again.
+
+Project defaults select the 4 MB ESP32-WROOM-32UE-N4 flash size and two NTP servers. If you already have a generated `sdkconfig`, check **Serial flasher config → Flash size** and **Component config → LWIP → SNTP → Maximum number of SNTP servers**, since existing settings take precedence. Serial diagnostics are optional and on by default; see [Serial diagnostic output](#serial-diagnostic-output).
 
 ### Flash and monitor
 
