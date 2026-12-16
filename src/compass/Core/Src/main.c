@@ -33,7 +33,10 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+#define LED_COUNT             16U
+#define LED_ON_STATE          GPIO_PIN_SET
+#define LED_OFF_STATE         GPIO_PIN_RESET
+#define LED_STARTUP_STEP_MS   150U
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -44,18 +47,44 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
+static GPIO_TypeDef * const led_ports[LED_COUNT] = {
+  LED1_GPIO_Port,  LED2_GPIO_Port,  LED3_GPIO_Port,  LED4_GPIO_Port,
+  LED5_GPIO_Port,  LED6_GPIO_Port,  LED7_GPIO_Port,  LED8_GPIO_Port,
+  LED9_GPIO_Port,  LED10_GPIO_Port, LED11_GPIO_Port, LED12_GPIO_Port,
+  LED13_GPIO_Port, LED14_GPIO_Port, LED15_GPIO_Port, LED16_GPIO_Port
+};
 
+static const uint16_t led_pins[LED_COUNT] = {
+  LED1_Pin,  LED2_Pin,  LED3_Pin,  LED4_Pin,
+  LED5_Pin,  LED6_Pin,  LED7_Pin,  LED8_Pin,
+  LED9_Pin,  LED10_Pin, LED11_Pin, LED12_Pin,
+  LED13_Pin, LED14_Pin, LED15_Pin, LED16_Pin
+};
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
-
+static void LED_StartupTest(void);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+/**
+  * @brief  Diagnostic sequence: lights LED1..LED16 one at a time (only one
+  *         LED on at any moment to limit the output current).
+  */
+static void LED_StartupTest(void)
+{
+  uint32_t i;
 
+  for (i = 0; i < LED_COUNT; i++)
+  {
+    HAL_GPIO_WritePin(led_ports[i], led_pins[i], LED_ON_STATE);
+    HAL_Delay(LED_STARTUP_STEP_MS);
+    HAL_GPIO_WritePin(led_ports[i], led_pins[i], LED_OFF_STATE);
+  }
+}
 /* USER CODE END 0 */
 
 /**
@@ -89,7 +118,7 @@ int main(void)
   MX_GPIO_Init();
   MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
-
+  LED_StartupTest();
   /* USER CODE END 2 */
 
   /* Infinite loop */
