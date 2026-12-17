@@ -56,8 +56,10 @@ void app_main(void) {
   int64_t now = esp_timer_get_time();
   int64_t next_sensor_read_us = now;
   int64_t next_report_us = now + (int64_t)CONFIG_IAM_REPORT_INTERVAL_MS * 1000;
+#if CONFIG_IAM_DISPLAY
   int64_t next_display_us = now;
   bool was_wifi_connected = false;
+#endif
 
   for (;;) {
     now = esp_timer_get_time();
@@ -114,8 +116,6 @@ void app_main(void) {
       was_wifi_connected = wifi_connected;
       next_display_us = now + 1000000;
     }
-#else
-    (void)was_wifi_connected;
 #endif
 
     vTaskDelay(pdMS_TO_TICKS(LOOP_DELAY_MS));
