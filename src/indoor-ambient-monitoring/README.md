@@ -65,17 +65,57 @@ default to 1 s and 60 s.
 
 ## Flash and monitor
 
-Use the ESP-IDF extension's flash/monitor actions, or run:
+Use a USB-to-UART adapter with **3.3 V logic**. With the board viewed from the
+component side and J2 at the top right, connect the adapter as follows:
+
+| J2 pin (top to bottom) | Board signal | USB-to-UART adapter |
+|---|---|---|
+| 1 (square pad) | +3.3 V | Leave unconnected when powering the board separately |
+| 2 | UART TX (GPIO1) | RX |
+| 3 | UART RX (GPIO3) | TX |
+| 4 | GND | GND |
+
+Power the board separately and share ground with the adapter. Do not connect
+the adapter's 5 V or VCC lead to J2.
+
+Unlike the World Clock's push buttons, **SW1 (RESET)** and **SW2 (BOOT)** are
+two-pin headers. Installing a jumper cap shorts the pins; removing it opens
+them. Leave both headers open for normal operation. J2 does not provide
+automatic reset or boot control.
+
+In `idf.py menuconfig`, open **Serial flasher config**, set **Before flashing**
+to **No reset** and **After flashing** to **Stay in bootloader**, and save.
+Replace `COMx` below with the adapter's port.
+
+### Enter programming mode
+
+With the board powered and both headers open, follow this order:
+
+1. **Install the cap on SW2 (BOOT).** Leave it on during the next two steps.
+2. **Install the cap on SW1 (RESET)** to hold the ESP32 in reset.
+3. **Remove the SW1 cap first**, with SW2 still shorted. The ESP32 enters
+   programming mode because BOOT is held low when RESET is released.
+4. **Remove the SW2 cap.** Both headers are now open, and the ESP32 stays in
+   programming mode until the next reset.
+
+### Flash and view the boot log
 
 ```text
-idf.py -p COMx flash monitor
+idf.py -p COMx -b 115200 flash
 ```
 
-Replace `COMx` with the UART adapter port. If you use the BOOT and RESET
-buttons manually, select **No reset** before flashing and **Stay in bootloader**
-after flashing in **Serial flasher config**. Enter download mode with BOOT held
-while pressing and releasing RESET, release BOOT, flash, start the monitor, and
-tap RESET to run the application.
+After flashing succeeds, start the monitor:
+
+```text
+idf.py -p COMx monitor
+```
+
+With **SW2** open, briefly install and remove a cap on **SW1** to start the
+application and see its boot log.
+
+If flashing reports `No serial data received`, check that the board is powered,
+the adapter is on the selected COM port, and TX and RX are crossed with a shared
+ground. Then repeat the jumper sequence before retrying.
 
 To check that the right firmware was uploaded, compare the
 `diag: Firmware version <version>, git <sha>[-dirty], built <UTC time>` line in
