@@ -37,8 +37,25 @@ menu "Indoor Ambient Monitoring"
         string "MQTT topic prefix"
         default "iam/"
 
+    config IAM_DEEP_SLEEP
+        bool "Enable deep-sleep reporting"
+        default n
+        help
+            Take one BME280 measurement per wake, report it over MQTT, then
+            disconnect and enter timed deep sleep. Disables the display.
+
+    config IAM_SLEEP_INTERVAL_SECONDS
+        int "Deep-sleep duration (seconds)"
+        depends on IAM_DEEP_SLEEP
+        range 1 86400
+        default 60
+        help
+            Time spent asleep between reporting attempts, not including the
+            time it takes to measure and report.
+
     config IAM_DISPLAY
         bool "Enable DOGS102N-6 display"
+        depends on !IAM_DEEP_SLEEP
         default n
 
     config IAM_DISPLAY_CONTRAST
@@ -60,11 +77,13 @@ menu "Indoor Ambient Monitoring"
 
     config IAM_SENSOR_INTERVAL_MS
         int "Sensor read interval (ms)"
+        depends on !IAM_DEEP_SLEEP
         range 100 3600000
         default 1000
 
     config IAM_REPORT_INTERVAL_MS
         int "MQTT report interval (ms)"
+        depends on !IAM_DEEP_SLEEP
         range 1000 86400000
         default 60000
 

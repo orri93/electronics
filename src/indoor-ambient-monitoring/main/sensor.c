@@ -7,8 +7,13 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
+#include "sdkconfig.h"
 #include "sensor.h"
 #include "sensor_math.h"
+
+#if CONFIG_IAM_DEEP_SLEEP
+#include "esp_timer.h"
+#endif
 
 enum {
   BME280_REG_ID = 0xD0,
@@ -24,6 +29,11 @@ enum {
   BME280_CHIP_ID = 0x60,
   BME280_RESET_VALUE = 0xB6,
   BME280_SPI_CLOCK_HZ = 1000000,
+  BME280_CTRL_MEAS_X16 = 0xB4,
+  BME280_MODE_FORCED = 0x01,
+  BME280_MODE_NORMAL = 0x03,
+  BME280_MODE_MASK = 0x03,
+  BME280_FORCED_TIMEOUT_US = 150000,
 };
 
 static const char *TAG = "sensor";
@@ -151,7 +161,11 @@ esp_err_t sensor_init(void) {
   ESP_RETURN_ON_ERROR(load_calibration(), TAG, "load calibration");
   ESP_RETURN_ON_ERROR(write_register(BME280_REG_CTRL_HUM, 0x05), TAG, "set humidity oversampling");
   ESP_RETURN_ON_ERROR(write_register(BME280_REG_CONFIG, 0x00), TAG, "set filter and standby");
-  ESP_RETURN_ON_ERROR(write_register(BME280_REG_CTRL_MEAS, 0xB7), TAG, "set sensor mode");
+#if !CONFIG_IAM_DEEP_SLEEP
+  ESP_RETURN_ON_ERROR(
+      write_register(BME280_REG_CTRL_MEAS, BME280_CTRL_MEAS_X16 | BME280_MODE_NORMAL), TAG,
+      "set sensor mode");
+#endif
   return ESP_OK;
 }
 
@@ -179,6 +193,30 @@ esp_err_t sensor_read(sensor_data_t *data) {
   }
   return ESP_OK;
 }
+
+#if CONFIG_IAM_DEEP_SLEEP
+esp_err_t sensor_read_forced(sensor_data_t *data) {
+  ESP_RETURN_ON_FALSE(data != NULL && sensor_spi != NULL, ESP_ERR_INVALID_STATE, TAG,
+                      "BME280 is not ready for a forced read");
+  ESP_RETURN_ON_ERROR(
+      write_register(BME280_REG_CTRL_MEAS, BME280_CTRL_MEAS_X16 | BME280_MODE_FORCED), TAG,
+      "trigger forced measurement");
+
+  const int64_t deadline_us = esp_timer_get_time() + BME280_FORCED_TIMEOUT_US;
+  do {
+    uint8_t ctrl_meas;
+    ESP_RETURN_ON_ERROR(read_registers(BME280_REG_CTRL_MEAS, &ctrl_meas, 1), TAG,
+                        "read sensor mode");
+    // Forced mode returns to sleep automatically once the new sample is ready.
+    if ((ctrl_meas & BME280_MODE_MASK) == 0) {
+      return sensor_read(data);
+    }
+    vTaskDelay(1);
+  } while (esp_timer_get_time() < deadline_us);
+
+  return ESP_ERR_TIMEOUT;
+}
+#endif
 
 uint8_t sensor_id(void) {
   return last_sensor_id;

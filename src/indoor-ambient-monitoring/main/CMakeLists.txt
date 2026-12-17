@@ -9,7 +9,7 @@ idf_component_register(
         "wifi.c"
         "reporting.c"
     INCLUDE_DIRS "."
-    PRIV_REQUIRES esp_driver_gpio esp_driver_spi esp_event esp_netif esp_timer
+    PRIV_REQUIRES esp_driver_gpio esp_driver_spi esp_event esp_hw_support esp_netif esp_timer
                   esp_wifi mqtt nvs_flash)
 
 if(CONFIG_IAM_DISPLAY)

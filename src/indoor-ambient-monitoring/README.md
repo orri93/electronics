@@ -39,8 +39,8 @@ An empty MQTT client ID uses the device ID. Keep real credentials out of
 tracked files and do not share `sdkconfig` or built firmware; credentials are
 compiled into the image. `sdkconfig.defaults` selects the ESP32 target and 4 MB
 flash. The optional display defaults off; enable **DOGS102N-6 display** only
-for a unit with that module. The sensor read and MQTT reporting intervals
-default to 1 s and 60 s.
+for a unit with that module. In continuous mode, the sensor read and MQTT
+reporting intervals default to 1 s and 60 s.
 
 ### Enable the optional display
 
@@ -58,7 +58,50 @@ the display again, deselect the option in menuconfig or set
 independent of the display contrast setting, which is available only when the
 display is enabled.
 
+### Enable deep-sleep reporting (headless units)
+
+Deep-sleep reporting is off by default. In `idf.py menuconfig`, open **Indoor
+Ambient Monitoring**, enable **Deep-sleep reporting**, and set **Deep-sleep
+duration (seconds)**. Use `60` (the default) for one minute or `600` for
+ten minutes. The equivalent local `sdkconfig` settings are:
+
+```text
+CONFIG_IAM_DEEP_SLEEP=y
+CONFIG_IAM_SLEEP_INTERVAL_SECONDS=60
+```
+
+Save, rebuild, and flash. This mode disables the display and replaces the
+continuous sensor/reporting intervals. Disable **Deep-sleep reporting** and
+rebuild and flash to return to continuous operation.
+
+On power-up and every timer wake, the ESP32 starts Wi-Fi and triggers one
+BME280 measurement in forced mode. The BME280 returns to sleep when the
+measurement is complete. After Wi-Fi gets an IP address, the ESP32 connects to
+MQTT and publishes one non-retained QoS 1 report to
+`iam/<device-id>/measurements` (with the configured topic prefix), for example:
+
+```json
+{"temperature_c":23.4500,"pressure_pa":101325.0000,"humidity_pct":45.6000}
+```
+
+The ESP32 waits for the broker acknowledgment before stopping MQTT and Wi-Fi.
+If the attempt fails or exceeds its 30-second budget, it logs the failure,
+shuts down the connections, and sleeps anyway. The next wake takes a fresh
+measurement; missed reports are not stored. QoS 1 can deliver duplicates.
+Deep-sleep units do not publish on the three continuous-mode topics or
+subscribe to `/control`. The configured duration is time **asleep**, so the
+time between reports also includes the time spent awake.
+
+To check a unit, use the [serial monitor](#flash-and-monitor) and subscribe to
+`iam/<device-id>/measurements`. Verify a report and acknowledgment on wake,
+then verify the next boot follows the configured sleep interval. Repeat with
+the AP or broker unavailable or the sensor absent: the unit should still sleep
+and report again after the fault is cleared. Measure current at the board's
+power input to check sleep current and energy per cycle.
+
 ## Operation
+
+When deep-sleep reporting is off:
 
 - The BME280 is read over SPI at GPIOs 23/19/18 with CS on GPIO5. It is
   configured for normal mode, x16 oversampling, no IIR filter, and 0.5 ms

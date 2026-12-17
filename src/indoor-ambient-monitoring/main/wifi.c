@@ -22,6 +22,9 @@ static atomic_int_fast64_t retry_at_us;
 static atomic_uint_least32_t station_ip_addr;
 static esp_netif_t *station;
 static bool configured;
+#if CONFIG_IAM_DEEP_SLEEP
+static bool started;
+#endif
 static bool ever_connected;
 static unsigned connect_attempt;
 
@@ -88,6 +91,9 @@ esp_err_t wifi_init(void) {
       esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, network_event, NULL), TAG,
       "register IP handler");
   ESP_RETURN_ON_ERROR(esp_wifi_start(), TAG, "start Wi-Fi");
+#if CONFIG_IAM_DEEP_SLEEP
+  started = true;
+#endif
   ESP_RETURN_ON_ERROR(esp_wifi_set_ps(WIFI_PS_NONE), TAG, "disable Wi-Fi power save");
 
   configured = true;
@@ -101,6 +107,12 @@ esp_err_t wifi_init(void) {
   }
   return ESP_OK;
 }
+
+#if CONFIG_IAM_DEEP_SLEEP
+esp_err_t wifi_stop(void) {
+  return started ? esp_wifi_stop() : ESP_OK;
+}
+#endif
 
 void wifi_retry_if_due(void) {
   if (!configured || atomic_load(&connected)) {
