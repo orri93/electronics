@@ -50,6 +50,13 @@ menu "Indoor Ambient Monitoring"
     config IAM_SERIAL_DEBUG
         bool "Enable serial diagnostic output"
         default y
+        help
+            Print diagnostic messages on the serial console with the diag tag:
+            startup banner and firmware version, BME280 detection, sensor
+            samples, and Wi-Fi and MQTT connection events. This is the
+            counterpart of defining SERIAL_BAUD in the Arduino sketch. Disable
+            it to remove the diagnostic messages from the firmware. Warnings
+            and errors reported by the other modules are not affected.
 
     config IAM_SENSOR_INTERVAL_MS
         int "Sensor read interval (ms)"
