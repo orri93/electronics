@@ -42,6 +42,22 @@ flash. The optional display defaults off; enable **DOGS102N-6 display** only
 for a unit with that module. The sensor read and MQTT reporting intervals
 default to 1 s and 60 s.
 
+### Enable the optional display
+
+The display is disabled by default. For a unit fitted with the DOGS102N-6,
+enable it with `idf.py menuconfig`:
+
+1. Open **Indoor Ambient Monitoring**.
+2. Select **DOGS102N-6 display**.
+3. Save the configuration, exit menuconfig, and run `idf.py build` before
+   flashing.
+
+Alternatively, set `CONFIG_IAM_DISPLAY=y` in the local `sdkconfig`. To disable
+the display again, deselect the option in menuconfig or set
+`# CONFIG_IAM_DISPLAY is not set`, then rebuild and flash. This option is
+independent of the display contrast setting, which is available only when the
+display is enabled.
+
 ## Operation
 
 - The BME280 is read over SPI at GPIOs 23/19/18 with CS on GPIO5. It is
