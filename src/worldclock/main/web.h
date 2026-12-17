@@ -3,12 +3,19 @@
 #include "esp_err.h"
 #include "clock_time.h"
 
-typedef enum { ALARM_HOUR, ALARM_MINUTE, ALARM_SOUND, BRIGHTNESS, ALARM_ENABLED, SETTING_COUNT } clock_setting_t;
+typedef enum {
+  ALARM_HOUR,
+  ALARM_MINUTE,
+  ALARM_SOUND,
+  BRIGHTNESS,
+  ALARM_ENABLED,
+  SETTING_COUNT
+} clock_setting_t;
 
 typedef struct {
-    bool available;
-    struct tm zone[ZONE_COUNT];
-    int setting[SETTING_COUNT];
+  bool available;
+  struct tm zone[ZONE_COUNT];
+  int setting[SETTING_COUNT];
 } clock_status_t;
 
 void worldclock_status(clock_status_t *status);

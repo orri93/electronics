@@ -1,6 +1,6 @@
 ---
+# Shared style for C and C++ (Language: C requires clang-format 20 or newer)
 BasedOnStyle: LLVM
-Language: Cpp
 
 # Indentation
 IndentWidth: 2
@@ -46,3 +46,8 @@ KeepEmptyLinesAtTheStartOfBlocks: false
 
 # Preprocessor
 IndentPPDirectives: None
+---
+Language: Cpp
+---
+Language: C
+...
