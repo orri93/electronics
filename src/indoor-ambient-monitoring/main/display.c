@@ -165,15 +165,22 @@ void display_wifi_connection_success(const char *ip) {
 
 void display_update(bool wifi_connected, bool mqtt_connected, const char *ip,
                     const sensor_data_t *data) {
-  char line[32];
-  if (wifi_connected) {
-    snprintf(line, sizeof(line), "%.14s %s", ip, mqtt_connected ? "Up" : "Down");
-  } else {
-    snprintf(line, sizeof(line), "Offline");
-  }
   ESP_ERROR_CHECK(clear_display());
-  ESP_ERROR_CHECK(write_string(0, 0, font_6x8, line));
+  if (wifi_connected) {
+    ESP_ERROR_CHECK(write_string(0, 0, font_6x8, ip));
+    if (mqtt_connected) {
+      // The rightmost six columns leave a full character gap after a 15-character IPv4 address.
+      static const uint8_t checkmark[] = {0x30, 0x60, 0x30, 0x18, 0x0C, 0x06};
+      ESP_ERROR_CHECK(set_address(DISPLAY_WIDTH - sizeof(checkmark), 0));
+      ESP_ERROR_CHECK(write_data(checkmark, sizeof(checkmark)));
+    } else {
+      ESP_ERROR_CHECK(write_string(0, 1, font_6x8, "MQTT: Down"));
+    }
+  } else {
+    ESP_ERROR_CHECK(write_string(0, 0, font_6x8, "Wi-Fi offline"));
+  }
 
+  char line[32];
   format_temperature(data->temperature, line, sizeof(line));
   ESP_ERROR_CHECK(write_string(0, 2, font_8x16, line));
   format_pressure(patoinhg(data->pressure), line, sizeof(line));

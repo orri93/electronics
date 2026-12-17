@@ -74,8 +74,11 @@ display is enabled.
 - If BME280 initialization fails, the firmware logs the chip ID and retries
   every five seconds rather than halting.
 - Enable `CONFIG_IAM_DISPLAY` for the DOGS102N-6 unit. Its SPI pins are
-  GPIO13/14/15, with A0 on GPIO16 and reset on GPIO17. The display shows
-  connection status, temperature, pressure in inHg, and humidity.
+  GPIO13/14/15, with A0 on GPIO16 and reset on GPIO17. The top row shows the
+  full IPv4 address, with a checkmark at the right when MQTT is connected. If
+  Wi-Fi is connected but MQTT isn't, the second row shows `MQTT: Down`;
+  otherwise it stays blank. When Wi-Fi is offline, `Wi-Fi offline` replaces
+  the address. Temperature, pressure in inHg, and humidity are shown below.
 - Serial diagnostics are optional and on by default; see
   [Serial diagnostic output](#serial-diagnostic-output).
 
