@@ -18,7 +18,7 @@ Components
 | Voltage Regulator | LD1117AS33TR        | [497-1228-1-ND](https://www.digikey.com/en/products/detail/stmicroelectronics/LD1117AS33TR/585752)                         | [LD1117A](https://www.st.com/content/ccc/resource/technical/document/datasheet/a5/c3/3f/c9/2b/15/40/49/CD00002116.pdf/files/CD00002116.pdf/jcr:content/translations/en.CD00002116.pdf) |
 | Sensor            | BME280              | [828-1063-1-ND](https://www.digikey.com/en/products/detail/bosch-sensortec/BME280/6136306)                                 | [BME280](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf)                                                                               |
 | MCU               | ESP32-WROOM-32UE-N4 | [1965-ESP32-WROOM-32UE-N4CT-ND](https://www.digikey.com/en/products/detail/espressif-systems/ESP32-WROOM-32UE-N4/11613176) | [EXP32-WROOM-32](https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf)                                                        |
-| Display           | EA DOGM132S-5       | [1481-1072-ND](https://www.digikey.com/en/products/detail/display-visions/EA-DOGM132S-5/4896711)                           | [DOGM132 GRAPHIC](https://www.lcd-module.de/eng/pdf/grafik/dogm132-5e.pdf)                                                                                                             |
+| Display           | EA DOGS102N-6       | [1481-1093-ND](https://www.digikey.com/en/products/detail/display-visions/EA-DOGS102N-6/4896732)                           | [DOGS102-6](https://www.lcd-module.de/eng/pdf/grafik/dogs102-6e.pdf)                                                                                                                   |
 | Antenna           |                     |                                                                                                                            |                                                                                                                                                                                        |
 
 ### Display Options
@@ -43,17 +43,17 @@ MCU Pin Connection
 
 * [ESP32-WROOM-32 Pinout Reference](https://lastminuteengineers.com/esp32-wroom-32-pinout-reference)
 
-| Function  | GPIO | ANE32 Pin | Pin | Device  | Device Pin | Pin |
-| --------- | ---- | --------- | --- | ------- | ---------- | --- |
-| BOOT      |  0   |           | 25  | Prog    | SW         |     |
-| TX        |  1   |           | 35  | Prog    | TX         |     |
-| RX        |  3   |           | 34  | Prog    | RX         |     |
-| MOSI      | 38   | D11       |     | BME 280 | SCK        | 4   |
-| MISO      | 47   | D12       |     | BME 280 | SDO        | 5   |
-| SCKL      | 48   | D13       |     | BME 280 | SDI        | 3   |
-| CS        | 21   | D10       |     | BME 280 | SCB        | 2   |
-| MOSI      |  8   | D5        |     | DOGS102 | SDA/SI     | 24  |
-| SCKL      |  9   | D6        |     | DOGS102 | SCK/SCL    | 25  |
-| CS        | 10   | D7        |     | DOGS102 | CS0/CS     | 28  |
-|           | 17   | D8        |     | DOGS102 | CD/A0      | 26  |
-|           | 18   | D9        |     | DOGS102 | RST        | 27  |
+| Function | GPIO | Device  | Device Pin |
+| -------- | ---- | ------- | ---------- |
+| MOSI     | 23   | BME280  | SDI        |
+| MISO     | 19   | BME280  | SDO        |
+| SCK      | 18   | BME280  | SCK        |
+| CS       | 5    | BME280  | CSB        |
+| MOSI     | 13   | DOGS102 | SDA/SI     |
+| SCK      | 14   | DOGS102 | SCK/SCL    |
+| CS       | 15   | DOGS102 | CS0/CS     |
+| A0       | 16   | DOGS102 | CD/A0      |
+| RESET    | 17   | DOGS102 | RST        |
+
+The native ESP-IDF firmware port is in
+[src/indoor-ambient-monitoring](../../src/indoor-ambient-monitoring/README.md).

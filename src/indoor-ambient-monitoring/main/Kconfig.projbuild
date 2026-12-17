@@ -1,0 +1,64 @@
+menu "Indoor Ambient Monitoring"
+
+    config IAM_DEVICE_ID
+        string "Device ID"
+        default "indambmon1"
+
+    config IAM_WIFI_SSID
+        string "Wi-Fi SSID"
+        default ""
+
+    config IAM_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+
+    config IAM_MQTT_SERVER
+        string "MQTT broker hostname or IP address"
+        default ""
+
+    config IAM_MQTT_PORT
+        int "MQTT broker port"
+        range 1 65535
+        default 1883
+
+    config IAM_MQTT_CLIENT_ID
+        string "MQTT client ID (empty uses Device ID)"
+        default ""
+
+    config IAM_MQTT_USERNAME
+        string "MQTT username"
+        default ""
+
+    config IAM_MQTT_PASSWORD
+        string "MQTT password"
+        default ""
+
+    config IAM_MQTT_TOPIC_PREFIX
+        string "MQTT topic prefix"
+        default "iam/"
+
+    config IAM_DISPLAY
+        bool "Enable DOGS102N-6 display"
+        default n
+
+    config IAM_DISPLAY_CONTRAST
+        int "DOGS102 display contrast"
+        range 0 63
+        depends on IAM_DISPLAY
+        default 8
+
+    config IAM_SERIAL_DEBUG
+        bool "Enable serial diagnostic output"
+        default y
+
+    config IAM_SENSOR_INTERVAL_MS
+        int "Sensor read interval (ms)"
+        range 100 3600000
+        default 1000
+
+    config IAM_REPORT_INTERVAL_MS
+        int "MQTT report interval (ms)"
+        range 1000 86400000
+        default 60000
+
+endmenu
