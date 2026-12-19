@@ -110,7 +110,8 @@ Concept: the **root sheet** is the overview. Each **sub-sheet** is its own `.kic
 | **Local label** (L) | The same sheet only | Nets inside one sheet |
 | **Hierarchical label** (Ctrl+H) + **sheet pin** | One level: sub-sheet ↔ its parent | Signals that cross a sheet boundary. Best for clean block diagrams. |
 | **Global label** (Ctrl+L) | The whole project | A few shared control or bus lines. It hides the connections, so use it sparingly. |
-| **Power symbols** (P: `GND`, `+5V`, `+3V3`) | The whole project | Power and ground. All same-named power symbols are one net on all sheets. |
+| **Global power symbols** (P: `GND`, `+5V`, `+3V3`) | The whole project | Shared power and ground. Global power symbols with the same value connect across sheets. |
+| **Local power symbols** (KiCad 10) | The same sheet only | A sheet-local rail drawn with a power symbol instead of a text label. |
 
 Tips:
 
@@ -133,6 +134,16 @@ Recommended structure for the projects here: root sheet with only sheets and con
 4. **Verify before updating the PCB.** Save, annotate the entire schematic while keeping existing reference designators, and run *Inspect ▸ Electrical Rules Checker*. Use *Highlight Net* to check that each shared signal or rail reaches the intended pins. Copying a schematic sheet does not copy the source PCB placement or routing.
 
 **Example:** Copy `circuits\compassv0\power.kicad_sch` into `circuits\lightshowv0`, then add a sheet named `Power` to the `lightshowv0` root with **File name** set to `power.kicad_sch`. This sheet has no hierarchical labels to import. It uses global `+3.3V` and `GND` power symbols, so for a shared supply, wire those same symbols to the intended supply and ground pins on the receiving schematic. Use `+3.3V` exactly: `+3V3` is a different net. The `Power` rectangle needs no wires for those two rails.
+
+### 2.4 Create and reuse a local named power rail
+
+1. **Name the output net.** Wire the source rail to the input of the filter, regulator, or other circuit that feeds the new rail. Press **L** and attach a **local label** with a distinct name to the output wire. A label names a net; it does not supply power or split a continuous wire into two nets. Do not put the original global power symbol on the output, or KiCad will connect it back to the source net.
+2. **Connect the loads.** Draw a short wire from each load's supply pin and attach the exact same local label. All of those points connect on that sheet without a long wire. To send the rail to another sheet without making it global, use hierarchical labels and matching sheet pins (section 2.1). Repeating the local label on another sheet does not connect it.
+3. **Check the rail.** Use *Highlight Net* to confirm that the output and all intended loads highlight together, but the upstream rail does not. Run *Inspect ▸ Electrical Rules Checker*. If a passive part such as a resistor or ferrite bead feeds the output and ERC reports that a power input is not driven, verify the feed first, then place a `PWR_FLAG` on the **output** net. It tells ERC that the net is powered; it does not supply power or fix an open circuit.
+
+**Optional: use a power arrow instead of a text label.** In KiCad 10, make a copy of an existing power symbol in a writable library (section 1), then set the copy to **Local Power Symbol** in the **Symbol Editor** and save it. Place the copy on the output and at the loads, using the same rail name in each symbol's **Value** field. Renaming a standard global power symbol alone does not make it local.
+
+**Example:** For an audio rail fed from `+3.3V` through a series resistor, label the junction **after** the resistor (where the capacitor connects to the rail) `AUDIO_3V3`. Connect the other side of the capacitor to `GND`, and use `AUDIO_3V3` at the audio supply pins. The resistor drops voltage as load current increases, so the name does not guarantee a regulated 3.3 V.
 
 ## 3. PCB board outline (Edge.Cuts)
 
