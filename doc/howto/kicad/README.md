@@ -100,8 +100,8 @@ Concept: the **root sheet** is the overview. Each **sub-sheet** is its own `.kic
 1. In the root sheet: *Place ▸ Add Hierarchical Sheet* (S). Drag a rectangle.
 2. In the dialog set **Sheet name** (shown on the sheet, e.g. `Power`) and **File name** (e.g. `power.kicad_sch`; a new file is created). Keep all sheet files in the project folder; the path is relative.
 3. Open the sub-sheet (double-click the sheet, or *Navigator*/*Hierarchy navigator* from the toolbar, or right-click ▸ *Enter Sheet*) and draw the circuit. For each signal that leaves the sheet place a **hierarchical label** (*Place ▸ Add Hierarchical Label*, Ctrl+H) with the signal name and a direction (input/output/bidirectional/passive).
-4. Go back to the root sheet (*Leave Sheet*, or the Alt+Backspace shortcut) and import the pins: *Place ▸ Import Sheet Pins*, click the sheet rectangle (a pin is created for every hierarchical label). Place them on the sheet border, then wire them to the other sheets or components.
-5. Delete or rename a pin by changing the label in the sub-sheet and importing again. A pin without a label (or a label without a pin) gives an ERC warning.
+4. Go back to the parent sheet and use *Place ▸ Place Pins from Sheet* in KiCad 10. Place each matching pin on the sheet border, then wire it to a component, a net label, or another sheet pin on the parent.
+5. If you add, remove, or rename a hierarchical label later, right-click the sheet rectangle and use *Sync Selected Sheet Pins* to update the matching pins. Check the wiring and run ERC after the change.
 
 ### 2.2 Which kind of label to use
 
@@ -122,6 +122,17 @@ Tips:
 * Navigation: *View ▸ Hierarchy navigator* (the tree) shows all sheets. The page numbers in *File ▸ Page Settings* appear in the title block.
 
 Recommended structure for the projects here: root sheet with only sheets and connectors (block diagram), one sheet per function (power, MCU, analog, ...), power through power symbols, signals through hierarchical labels, and global labels only for something like reset or a clock.
+
+### 2.3 Copy a sub-sheet from another project
+
+1. **Copy the file.** Copy the source `.kicad_sch` next to the receiving project's root schematic. If the copied sheet contains its own sub-sheets, copy those files too and preserve their relative paths. If the destination already has a file with that name, rename the copy rather than overwriting it.
+2. **Add it to the hierarchy.** Open the receiving project's root schematic in the Schematic Editor, then go to the sheet that should be its parent. Use *Place ▸ Add Hierarchical Sheet* (S) and draw a rectangle. In *Sheet Properties*, give it a **Sheet name** and set **File name** to the existing copy (e.g. `power.kicad_sch`), not to the file in the source project. Confirm the dialog, then check that the new entry appears in the *Schematic Hierarchy* pane and opens the copied circuit. Seeing the file in KiCad's *Project Files* list does not add it to the hierarchy.
+3. **Connect it to the receiving circuit.** The copy keeps the wiring inside the sub-sheet, not any wires or sheet pins on its old parent.
+   * **Explicit connections:** Reuse the hierarchical labels already inside the copied sheet, or add labels to the nets you need to bring out. On the new parent, place the matching sheet pins as in section 2.1 and wire them to the intended nets. A local label inside the child does not connect to a same-named local label on the parent.
+   * **Global connections:** Same-named global labels and global power symbols connect across the receiving schematic without any sheet pins. Check the exact names before relying on them, and make sure the copied circuit does not unintentionally join separate rails or add a second supply to a net.
+4. **Verify before updating the PCB.** Save, annotate the entire schematic while keeping existing reference designators, and run *Inspect ▸ Electrical Rules Checker*. Use *Highlight Net* to check that each shared signal or rail reaches the intended pins. Copying a schematic sheet does not copy the source PCB placement or routing.
+
+**Example:** Copy `circuits\compassv0\power.kicad_sch` into `circuits\lightshowv0`, then add a sheet named `Power` to the `lightshowv0` root with **File name** set to `power.kicad_sch`. This sheet has no hierarchical labels to import. It uses global `+3.3V` and `GND` power symbols, so for a shared supply, wire those same symbols to the intended supply and ground pins on the receiving schematic. Use `+3.3V` exactly: `+3V3` is a different net. The `Power` rectangle needs no wires for those two rails.
 
 ## 3. PCB board outline (Edge.Cuts)
 
