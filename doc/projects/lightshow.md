@@ -104,7 +104,7 @@ LED chase bar and eleven flash LEDs.
 
 | Function       | GPIO | MCU Pin | AF / Peripheral | Device   | Device Signal | Device Pin | Notes                                                     |
 | -------------- | ---- | ------- | --------------- | -------- | ------------- | ---------- | --------------------------------------------------------- |
-| VREF+          |      |  5      |                 | Supply   | 3V3           |            | To VDD through a ferrite bead or 10 Ω, with 1 µF + 100 nF |
+| VREF+          |      |  5      |                 | Supply   | 3V3           |            | From 3V3 through 10 Ω, with 1 µF + 100 nF to GND           |
 | VDD            |      |  6      |                 | Supply   | 3V3           |            | 4.7 µF + 100 nF close to the pin                          |
 | VSS            |      |  7      |                 | Supply   | GND           |            |                                                           |
 | RESET          | PF2  | 10      | NRST            | Prog     | ~RST          | 12         | 100 nF to GND and a reset push button                     |
@@ -113,7 +113,7 @@ LED chase bar and eleven flash LEDs.
 | VCP TX         | PA2  | 13      | AF1 USART2_TX   | Prog     | VCP_TX        | 14         | Debug console through the ST-LINK virtual COM port        |
 | VCP RX         | PA3  | 14      | AF1 USART2_RX   | Prog     | VCP_RX        | 13         |                                                           |
 | Target VCC     |      |         |                 | Prog     | VCC           | 3          | 3V3 sense for the ST-LINK; pins 5, 7 and 11 to GND        |
-| Audio In       | PA0  | 11      | ADC_IN0         | MCP6001T | VOUT          | 1          | Preamp output biased at VDD/2, RC anti-alias filter       |
+| Audio In       | PA0  | 11      | ADC_IN0         | MCP6001T | VOUT          | 1          | Preamp output biased at half of 3V3_AUDIO, RC low-pass    |
 | Sensitivity    | PA1  | 12      | ADC_IN1         | Pot      | Wiper         |            | Audio sensitivity                                         |
 | Speed          | PA5  | 16      | ADC_IN5         | Pot      | Wiper         |            | Chaser, flasher and strobe speed                          |
 | LED Colour 1   | PA8  | 28      | AF2 TIM1_CH1    | LED      |               |            | Bass, for example red                                     |
@@ -163,15 +163,23 @@ Circuit Notes
 
 ### Microphone Preamp
 
-The suggested starting values below are to be verified on the prototype.
+The [v0 Audio sheet](../../circuits/lightshowv0/audio.kicad_sch) uses the following
+starting values, to be verified on the prototype:
 
-* The electret is biased from a filtered 3V3 rail through 2.2 kΩ and AC
-  coupled through 1 µF into the MCP6001.
-* The MCP6001 operates as a non-inverting amplifier with the input biased at
-  VDD/2, using 2 × 100 kΩ and 1 µF. A gain of approximately 100 uses
-  Rf = 100 kΩ and Rg = 1 kΩ in series with 10 µF to ground, so that the DC
-  gain is 1.
-* The output goes to PA0 through 1 kΩ, with 10 nF to GND as an anti-alias filter.
+* `3V3_AUDIO` is filtered through 47 Ω with 47 µF to ground. The electret is
+  biased through 2.2 kΩ and AC coupled through a 1 µF ceramic capacitor to U3.
+* Two 10 kΩ resistors and 10 µF set `VMID` to half of `3V3_AUDIO`. A 47 kΩ
+  resistor biases U3's non-inverting input from `VMID`.
+* The feedback leg uses 10 kΩ in series with a 100 kΩ trimmer. The inverting
+  input returns to ground through 2.2 kΩ and 22 µF in series, giving unity DC
+  gain and an adjustable midband gain of about 5.5–51. Set the trimmer for
+  loud-signal headroom; the PA1 sensitivity pot scales the envelopes in firmware.
+* U3's output reaches PA0 via `AUDIO_ADC` through 1 kΩ, with 47 nF to ground
+  at PA0 (about 3.4 kHz cutoff). VREF+ has its own 10 Ω, 1 µF, and 100 nF
+  supply filter. Keep those capacitors close to the MCU.
+* With no sound, TP6 (`VMID`), TP7 (`PREAMP OUT`), and TP8 (`AUDIO ADC`)
+  should all settle near half of `3V3_AUDIO`. Check for clipping at TP7
+  and TP8 with loud audio and the LED PWM running.
 
 ### LED Drive
 
