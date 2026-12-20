@@ -430,7 +430,7 @@
         "uuid": "47aa8dce-cdd8-4387-b6f0-22ef914ae73f"
       }
     ],
-    "used_designators": "#PWR5-14,#PWR21-26,BT1,C1-8,C12,F1,J1-2,J4,JP1-3,MK1,Q1,R1-7,R11-14,RV1,SW1-3,TP1-8,U1-3",
+    "used_designators": "#PWR1-14,#PWR21-28,#PWR33-34,#PWR37-39,BT1,C1-8,C12,D1-20,F1,J1-4,JP1-3,MK1,Q1,R1-7,R11-34,RV1-3,SW1-4,TP1-11,U1-3",
     "variants": []
   },
   "sheets": [
@@ -457,6 +457,10 @@
     [
       "d159b4f3-5146-4a86-8799-8291d6b475dd",
       "Strobe LEDs"
+    ],
+    [
+      "f58ac714-a787-43e4-97be-e6b50dd9460c",
+      "Chase LEDs"
     ]
   ],
   "text_variables": {},
