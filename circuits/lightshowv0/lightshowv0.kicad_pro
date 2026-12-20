@@ -430,7 +430,7 @@
         "uuid": "47aa8dce-cdd8-4387-b6f0-22ef914ae73f"
       }
     ],
-    "used_designators": "#PWR1-14,#PWR21-28,#PWR33-34,#PWR37-39,BT1,C1-8,C12,D1-20,F1,J1-4,JP1-3,MK1,Q1,R1-7,R11-34,RV1-3,SW1-4,TP1-11,U1-3",
+    "used_designators": "#PWR1-14,#PWR21-28,#PWR30-34,#PWR37-45,#PWR48-49,#PWR51,BT1,C1-8,C12,D1-31,F1,J1-5,JP1-3,MK1,Q1,R1-7,R11-47,RV1-3,SW1-4,TP1-13,U1-3",
     "variants": []
   },
   "sheets": [
@@ -461,6 +461,26 @@
     [
       "f58ac714-a787-43e4-97be-e6b50dd9460c",
       "Chase LEDs"
+    ],
+    [
+      "d4f487b7-1856-4b66-ac8c-3184f8692501",
+      "Flash LEDs A"
+    ],
+    [
+      "8c0156c0-15be-4076-a1bf-1de3cda27f97",
+      "Flash LEDs B"
+    ],
+    [
+      "2dbd9275-2475-40c5-8815-687853e2339c",
+      "Pots"
+    ],
+    [
+      "e593e296-5e28-4ff2-86a8-d03c2622324a",
+      "Status"
+    ],
+    [
+      "532a610c-3031-4ae3-a53f-8dc79856202c",
+      "Display"
     ]
   ],
   "text_variables": {},
