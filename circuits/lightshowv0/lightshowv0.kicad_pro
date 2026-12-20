@@ -430,7 +430,7 @@
         "uuid": "47aa8dce-cdd8-4387-b6f0-22ef914ae73f"
       }
     ],
-    "used_designators": "#PWR5-14,#PWR21-22,BT1,C1-8,F1,J1,J4,JP1-3,MK1,Q1,R1-7,RV1,TP1-8,U1-3",
+    "used_designators": "#PWR5-14,#PWR21-26,BT1,C1-8,C12,F1,J1-2,J4,JP1-3,MK1,Q1,R1-7,R11-14,RV1,SW1-3,TP1-8,U1-3",
     "variants": []
   },
   "sheets": [
@@ -445,6 +445,18 @@
     [
       "cc42f3e2-2cf3-439d-9a4c-459c99b42375",
       "Audio"
+    ],
+    [
+      "1b417c08-1b14-4782-a9dc-24fe3ef7ed44",
+      "Rotary Encoder Module"
+    ],
+    [
+      "62b7d21e-ef6f-4e49-b2d9-00f418adcd20",
+      "Color LEDs"
+    ],
+    [
+      "d159b4f3-5146-4a86-8799-8291d6b475dd",
+      "Strobe LEDs"
     ]
   ],
   "text_variables": {},

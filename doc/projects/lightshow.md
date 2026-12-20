@@ -86,7 +86,7 @@ Components
 | Microphone        | CMA-4544PF-W                                | [Search](https://www.digikey.com/en/products/result?keywords=CMA-4544PF-W)         | [CMA-4544PF-W](https://www.sameskydevices.com/product/audio/microphones/electret-condenser/cma-4544pf-w)                                                                                |
 | Mic Preamp        | MCP6001T-I/OT                               | [Search](https://www.digikey.com/en/products/result?keywords=MCP6001T-I%2FOT)      | [MCP6001](https://www.microchip.com/en-us/product/MCP6001)                                                                                                                             |
 | Display           | 0.96" SSD1306 OLED 128×64, I2C module       |                                                                                    |                                                                                                                                                                                        |
-| Encoder           | Rotary encoder with push switch, e.g. PEC11R | [Search](https://www.digikey.com/en/products/result?keywords=PEC11R)              |                                                                                                                                                                                        |
+| Encoder           | Rotary encoder module, Alps EC11E + switch  | [Search](https://www.digikey.com/en/products/result?keywords=EC11E)                |                                                                                                                                                                                        |
 | Debug Connector   | Conn_ST_STDC14, Samtec FTSH-107-01-L-DV-K-A | [Search](https://www.digikey.com/en/products/result?keywords=FTSH-107-01-L-DV-K-A) | [UM2448 STLINK-V3SET](https://www.st.com/resource/en/user_manual/um2448-stlinkv3set-debuggerprogrammer-for-stm8-and-stm32-stmicroelectronics.pdf)                                       |
 | Potentiometers    | 2 × 10 kΩ linear (Sensitivity, Speed)       |                                                                                    |                                                                                                                                                                                        |
 | LEDs (v0)         | 9 × coloured, 2 × white, 20 × low current   |                                                                                    |                                                                                                                                                                                        |
@@ -148,9 +148,11 @@ LED chase bar and eleven flash LEDs.
 | LED Flash 11   | PD3  | 41      | GPIO            | LED      |               |            |                                                           |
 | I2C SCL        | PB6  | 45      | AF6 I2C1_SCL    | OLED     | SCL           |            | 4.7 kΩ pull-up                                            |
 | I2C SDA        | PB7  | 46      | AF6 I2C1_SDA    | OLED     | SDA           |            | 4.7 kΩ pull-up                                            |
-| Encoder A      | PB4  | 43      | GPIO EXTI4      | Encoder  | A             |            | Pull-up, RC debounce                                      |
-| Encoder B      | PB5  | 44      | GPIO EXTI5      | Encoder  | B             |            | Pull-up, RC debounce                                      |
-| Encoder Switch | PB3  | 42      | GPIO EXTI3      | Encoder  | SW            |            | Select and confirm                                        |
+| Encoder A      | PB4  | 43      | GPIO EXTI4      | Encoder  | CLK (A)       | 1          | 10 kΩ pull-up on the module, debounced in firmware        |
+| Encoder B      | PB5  | 44      | GPIO EXTI5      | Encoder  | DT (B)        | 2          | 10 kΩ pull-up on the module, debounced in firmware        |
+| Encoder Switch | PB3  | 42      | GPIO EXTI3      | Encoder  | SW            | 3          | Select and confirm, 10 kΩ pull-up on the module           |
+| Encoder VCC    |      |         |                 | Encoder  | +3V3          | 4          | Module powered from 3V3                                   |
+| Encoder GND    |      |         |                 | Encoder  | GND           | 5          |                                                           |
 | MODE           | PB2  | 21      | GPIO EXTI2      | Button   |               |            | Next predefined program                                   |
 | Status LED     | PC6  | 30      | GPIO            | LED      |               |            | Heartbeat and error indication                            |
 
@@ -180,6 +182,44 @@ starting values, to be verified on the prototype:
 * With no sound, TP6 (`VMID`), TP7 (`PREAMP OUT`), and TP8 (`AUDIO ADC`)
   should all settle near half of `3V3_AUDIO`. Check for clipping at TP7
   and TP8 with loud audio and the LED PWM running.
+
+### Sensitivity and Speed Potentiometers
+
+Use one **10 kΩ linear-taper potentiometer** for each control. Linear taper
+gives roughly equal ADC steps for equal turns of the knob; any nonlinear
+sensitivity or speed response can be set in firmware.
+
+* Wire each pot as a voltage divider between `3V3` and GND. Connect the
+  clockwise end to `3V3` so turning clockwise raises the ADC reading. Connect
+  the Sensitivity wiper to PA1 (`ADC_IN1`) and the Speed wiper to PA5
+  (`ADC_IN5`). Do not power the pots from the filtered `VREF+` node.
+* Each pot draws about 0.33 mA from `3V3` and has a maximum nominal wiper
+  source impedance of 2.5 kΩ at mid-travel. For 12-bit reads, use at least
+  12.5 ADC clock cycles of acquisition time on these inputs. The
+  [STM32C031 datasheet](https://www.st.com/resource/en/datasheet/stm32c031c6.pdf)
+  allows up to 4.7 kΩ at that setting with a 35 MHz ADC clock.
+
+### Rotary Encoder Module
+
+The [Rotary Encoder Module sheet](../../circuits/lightshowv0/rotary-encoder.kicad_sch)
+is reused from an earlier project. It runs from 3V3 and connects through a
+5-pin header (J2):
+
+| J2 Pin | Signal  | Encoder Pin | MCU  |
+| ------ | ------- | ----------- | ---- |
+| 1      | CLK     | A           | PB4  |
+| 2      | DT      | B           | PB5  |
+| 3      | SW      | S1          | PB3  |
+| 4      | +3V3    |             |      |
+| 5      | GND     | C, S2       |      |
+
+* CLK, DT and SW each have a 10 kΩ pull-up to 3V3 on the module (R12 to R14),
+  so the MCU's internal pull-ups are not needed. The encoder common (C) and
+  the switch return (S2) go to ground, so all three signals are active low.
+* The module has no RC filters. The firmware decodes CLK and DT with a
+  quadrature state machine, which ignores contact bounce, and debounces SW.
+* The module's Alt push button (SW3) is wired in parallel with the encoder
+  switch and drives the same SW line. It is not a separate input.
 
 ### LED Drive
 
