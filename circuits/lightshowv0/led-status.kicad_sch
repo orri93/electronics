@@ -4,6 +4,12 @@
 	(generator_version "10.0")
 	(uuid "f10a1f24-e43a-4f63-8955-e2c89f23292f")
 	(paper "A4")
+	(title_block
+		(title "Status LEDs")
+		(date "2026-12-21")
+		(rev "0.0")
+		(comment 1 "Author: Geirmundur Orri Sigurdsson")
+	)
 	(lib_symbols
 		(symbol "Device:LED"
 			(pin_numbers

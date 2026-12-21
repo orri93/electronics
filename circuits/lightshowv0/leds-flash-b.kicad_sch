@@ -4,6 +4,12 @@
 	(generator_version "10.0")
 	(uuid "4dffeae1-371f-4e8f-aaf2-5790b4136479")
 	(paper "A4")
+	(title_block
+		(title "Flash LED Outputs B")
+		(date "2026-12-21")
+		(rev "0.0")
+		(comment 1 "Author: Geirmundur Orri Sigurdsson")
+	)
 	(lib_symbols
 		(symbol "Device:LED"
 			(pin_numbers

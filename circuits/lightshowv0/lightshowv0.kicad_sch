@@ -4,6 +4,12 @@
 	(generator_version "10.0")
 	(uuid "47aa8dce-cdd8-4387-b6f0-22ef914ae73f")
 	(paper "A4")
+	(title_block
+		(title "Light Show Controller")
+		(date "2026-12-21")
+		(rev "0.0")
+		(comment 1 "Author: Geirmundur Orri Sigurdsson")
+	)
 	(lib_symbols
 		(symbol "Connector:Conn_ST_STDC14"
 			(exclude_from_sim no)
@@ -2580,6 +2586,17 @@
 			(embedded_fonts no)
 		)
 	)
+	(text "SW4 MODE (PB2): no external pull-up.\nFirmware enables the MCU internal pull-up;\nbutton is active low (pressed = 0)."
+		(exclude_from_sim no)
+		(at 235.712 151.638 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "deffb006-46d0-4eb8-b903-e09740ebc573")
+	)
 	(junction
 		(at 195.58 59.69)
 		(diameter 0)
@@ -3054,7 +3071,7 @@
 	)
 	(wire
 		(pts
-			(xy 168.91 90.17) (xy 238.76 90.17)
+			(xy 168.91 90.17) (xy 237.49 90.17)
 		)
 		(stroke
 			(width 0)
@@ -4034,7 +4051,7 @@
 	)
 	(wire
 		(pts
-			(xy 238.76 90.17) (xy 238.76 134.62)
+			(xy 237.49 90.17) (xy 237.49 134.62)
 		)
 		(stroke
 			(width 0)
@@ -4384,7 +4401,7 @@
 	)
 	(wire
 		(pts
-			(xy 238.76 134.62) (xy 243.84 134.62)
+			(xy 237.49 134.62) (xy 243.84 134.62)
 		)
 		(stroke
 			(width 0)
@@ -7934,17 +7951,6 @@
 				)
 			)
 		)
-	)
-	(text "SW4 MODE (PB2): no external pull-up.\nFirmware enables the MCU internal pull-up;\nbutton is active low (pressed = 0)."
-		(exclude_from_sim no)
-		(at 233.68 116.84 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "deffb006-46d0-4eb8-b903-e09740ebc573")
 	)
 	(sheet_instances
 		(path "/"
