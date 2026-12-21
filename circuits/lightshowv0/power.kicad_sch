@@ -1781,6 +1781,17 @@
 		)
 		(uuid "21f80cb7-6bf2-4b35-a86b-d14e10c0fc41")
 	)
+	(text "Power 5V DC"
+		(exclude_from_sim no)
+		(at 38.1 84.582 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "86e392ca-5621-49f1-958f-768deff0f67a")
+	)
 	(text "JP2 open: measure board current\nwith an ammeter on TP1 - TP2.\nBridge JP2 for normal use."
 		(exclude_from_sim no)
 		(at 99.06 86.36 0)

@@ -242,9 +242,8 @@ is reused from an earlier project. It runs from 3V3 and connects through a
 
 ### Test Points (v0)
 
-Add test points for 3V3, GND, the mic preamp output (PA0), every LED output
-(PWM, chase and flash), the I2C SCL and SDA lines, NRST, and the VCP TX and RX
-lines.
+Add test points for 3V3, GND, the mic preamp output (PA0), and the I2C SCL and
+SDA lines.
 
 Open Questions
 --------------
