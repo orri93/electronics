@@ -608,7 +608,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "LED_SMD:LED_1206_3216Metric_Pad1.42x1.75mm_HandSolder"
 			(at 95.25 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -699,7 +699,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
 			(at 82.55 71.628 90)
 			(hide yes)
 			(show_name no)
@@ -779,7 +779,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "LED_SMD:LED_1206_3216Metric_Pad1.42x1.75mm_HandSolder"
 			(at 95.25 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -870,7 +870,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
 			(at 82.55 46.228 90)
 			(hide yes)
 			(show_name no)
