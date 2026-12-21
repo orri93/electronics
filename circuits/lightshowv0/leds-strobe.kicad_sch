@@ -683,7 +683,7 @@
 				)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "680"
 			(at 82.55 66.04 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -854,7 +854,7 @@
 				)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "680"
 			(at 82.55 40.64 90)
 			(show_name no)
 			(do_not_autoplace no)

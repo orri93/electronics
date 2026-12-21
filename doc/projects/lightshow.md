@@ -57,9 +57,11 @@ Firmware Concept
   mode, its parameters and a duration, then moves to the next step. A program
   can therefore switch between modes, such as chaser, then bass/mid/treble,
   then strobe bursts.
-* The **MODE button** steps through the predefined programs. The **encoder**
-  navigates the display menu and adjusts parameters. The encoder push switch
-  selects and confirms.
+* The **MODE button** steps through the predefined programs. It switches PB2
+  to ground and has no external pull-up, so the firmware must configure PB2 as
+  an input with the internal pull-up enabled (`GPIO_PULLUP`), active low, and
+  debounce it. The **encoder** navigates the display menu and adjusts
+  parameters. The encoder push switch selects and confirms.
 * **Audio analysis**: the ADC samples the preamp output on a timer trigger at
   approximately 16 kHz. Fixed-point IIR band-pass filters split the signal into
   bass (< 250 Hz), mid (250 Hz to 2 kHz) and treble (> 2 kHz) envelopes.
@@ -153,7 +155,7 @@ LED chase bar and eleven flash LEDs.
 | Encoder Switch | PB3  | 42      | GPIO EXTI3      | Encoder  | SW            | 3          | Select and confirm, 10 kΩ pull-up on the module           |
 | Encoder VCC    |      |         |                 | Encoder  | +3V3          | 4          | Module powered from 3V3                                   |
 | Encoder GND    |      |         |                 | Encoder  | GND           | 5          |                                                           |
-| MODE           | PB2  | 21      | GPIO EXTI2      | Button   |               |            | Next predefined program                                   |
+| MODE           | PB2  | 21      | GPIO EXTI2      | Button   |               |            | Next program, to GND, internal pull-up required           |
 | Status LED     | PC6  | 30      | GPIO            | LED      |               |            | Heartbeat and error indication                            |
 
 All 48 pins are used and there are no spare pins. The v0 PCB provides test
@@ -223,13 +225,17 @@ is reused from an earlier project. It runs from 3V3 and connects through a
 
 ### LED Drive
 
-* **v0**: low-power LEDs are driven directly from the GPIOs (active high)
-  through series resistors. Every pin is limited to 20 mA, and the sum of all
-  sourced current to 80 mA. There are 30 show LEDs (9 colour, 2 strobe,
-  8 chase and 11 flash) plus the status LED. Use high-efficiency LEDs at
-  about 2 mA each and the strobes at about 5 mA. Then all 31 LEDs on at once
-  draw approximately 68 mA (29 × 2 mA + 2 × 5 mA). The firmware should still
-  avoid patterns that light every LED at full brightness.
+* **v0**: low-power indicator LEDs are driven directly from the GPIOs (active
+  high), each through its own 680 Ω series resistor (R15 to R45). They stand
+  in for the v1 COB drivers during firmware development, so brightness is not
+  important. There are 30 show LEDs (9 colour, 2 strobe, 8 chase and 11 flash)
+  plus the status LED. The MCU's absolute maximum ratings are 20 mA per pin
+  and 80 mA for the sum of all sourced current.
+* With 680 Ω, the highest current is about 2.3 mA per LED, for a red LED
+  (V<sub>f</sub> ≈ 1.8 V) at the regulator's 3.37 V maximum output. Higher-V<sub>f</sub>
+  LEDs draw less: about 0.5 mA for white or blue (V<sub>f</sub> ≈ 3.0 V).
+  All 31 LEDs on at once draw at most about 71 mA, under the 80 mA limit.
+  Do not lower any resistor without redoing this budget.
 * **v1**: the PWM outputs drive constant-current drivers or MOSFET switches for
   high-power LED COBs on heatsinks. The chase and flash outputs can switch
   MOSFETs for additional lamps. The power supply will be designed separately.

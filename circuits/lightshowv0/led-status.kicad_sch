@@ -535,7 +535,7 @@
 				)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "680"
 			(at 76.2 46.99 90)
 			(show_name no)
 			(do_not_autoplace no)

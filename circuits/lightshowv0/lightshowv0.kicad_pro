@@ -430,7 +430,7 @@
         "uuid": "47aa8dce-cdd8-4387-b6f0-22ef914ae73f"
       }
     ],
-    "used_designators": "#PWR1-14,#PWR21-28,#PWR30-34,#PWR37-45,#PWR48-49,#PWR51,BT1,C1-8,C12,D1-31,F1,J1-5,JP1-3,MK1,Q1,R1-7,R11-47,RV1-3,SW1-4,TP1-13,U1-3",
+    "used_designators": "#PWR1-14,#PWR21-28,#PWR30-34,#PWR37-45,#PWR48-49,#PWR51,BT1,C1-8,C12-13,D1-31,F1,J1-5,JP1-3,MK1,Q1,R1-7,R11-47,RV1-3,SW1-4,TP1-13,U1-3",
     "variants": []
   },
   "sheets": [

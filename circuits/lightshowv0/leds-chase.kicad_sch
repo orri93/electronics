@@ -1207,7 +1207,7 @@
 				)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "680"
 			(at 77.47 106.68 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1378,7 +1378,7 @@
 				)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "680"
 			(at 77.47 49.53 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1549,7 +1549,7 @@
 				)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "680"
 			(at 77.47 62.23 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1629,7 +1629,7 @@
 				)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "680"
 			(at 77.47 93.98 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1800,7 +1800,7 @@
 				)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "680"
 			(at 77.47 35.56 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2049,7 +2049,7 @@
 				)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "680"
 			(at 77.47 80.01 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2220,7 +2220,7 @@
 				)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "680"
 			(at 77.47 123.19 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2300,7 +2300,7 @@
 				)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "680"
 			(at 77.47 137.16 90)
 			(show_name no)
 			(do_not_autoplace no)

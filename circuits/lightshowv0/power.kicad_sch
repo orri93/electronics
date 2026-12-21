@@ -1765,6 +1765,17 @@
 		)
 		(uuid "c1c5a0f7-2f99-44d7-a348-403841e34442")
 	)
+	(text "JP2 open: measure board current\nwith an ammeter on TP1 - TP2.\nBridge JP2 for normal use."
+		(exclude_from_sim no)
+		(at 99.06 86.36 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "d725af41-c7ab-49ae-87d6-ef627d8892f0")
+	)
 	(text "reverse-polarity protection"
 		(exclude_from_sim no)
 		(at 83.82 106.172 0)
