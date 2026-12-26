@@ -1757,7 +1757,7 @@
 	)
 	(wire
 		(pts
-			(xy 116.84 67.31) (xy 116.84 77.47)
+			(xy 133.35 67.31) (xy 133.35 77.47)
 		)
 		(stroke
 			(width 0)
@@ -1777,7 +1777,7 @@
 	)
 	(wire
 		(pts
-			(xy 116.84 45.72) (xy 116.84 59.69)
+			(xy 133.35 45.72) (xy 133.35 59.69)
 		)
 		(stroke
 			(width 0)
@@ -2296,7 +2296,7 @@
 		(uuid "3f61349f-4c2f-444e-9331-d146268ec919")
 	)
 	(label "3V3_AUDIO"
-		(at 116.84 45.72 0)
+		(at 133.35 45.72 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2666,7 +2666,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 116.84 77.47 0)
+		(at 133.35 77.47 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2677,7 +2677,7 @@
 		(fields_autoplaced yes)
 		(uuid "0cf333e6-0f48-430d-a36c-d60d60e2c7a8")
 		(property "Reference" "#PWR010"
-			(at 116.84 83.82 0)
+			(at 133.35 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2688,7 +2688,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 116.84 82.55 0)
+			(at 133.35 82.55 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2698,7 +2698,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 116.84 77.47 0)
+			(at 133.35 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2709,7 +2709,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 116.84 77.47 0)
+			(at 133.35 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2720,7 +2720,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 116.84 77.47 0)
+			(at 133.35 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2744,7 +2744,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 116.84 63.5 0)
+		(at 133.35 63.5 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2755,7 +2755,7 @@
 		(fields_autoplaced yes)
 		(uuid "1f34406a-5883-44c9-a74d-47a029ccc741")
 		(property "Reference" "C5"
-			(at 120.65 62.2299 0)
+			(at 137.16 62.2299 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2766,7 +2766,7 @@
 			)
 		)
 		(property "Value" "100 nF"
-			(at 120.65 64.7699 0)
+			(at 137.16 64.7699 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2777,7 +2777,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
-			(at 117.8052 67.31 0)
+			(at 134.3152 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2788,7 +2788,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 116.84 63.5 0)
+			(at 133.35 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2799,7 +2799,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 116.84 63.5 0)
+			(at 133.35 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2993,7 +2993,7 @@
 		(fields_autoplaced yes)
 		(uuid "3f5a2fb7-4485-447b-8ace-6fca4e71223c")
 		(property "Reference" "C6"
-			(at 94.361 110.49 90)
+			(at 95.25 110.49 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3003,7 +3003,7 @@
 			)
 		)
 		(property "Value" "1 uF"
-			(at 94.361 113.03 90)
+			(at 95.25 113.03 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3061,7 +3061,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C")
+		(lib_id "Device:C_Polarized")
 		(at 99.06 72.39 0)
 		(unit 1)
 		(body_style 1)
@@ -3070,10 +3070,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "400d2d5f-778c-485c-8b8b-bbba726e85fc")
 		(property "Reference" "C9"
-			(at 102.87 71.1199 0)
+			(at 102.87 69.8499 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3084,7 +3083,7 @@
 			)
 		)
 		(property "Value" "10 uF"
-			(at 102.87 73.6599 0)
+			(at 102.87 72.3899 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3095,7 +3094,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:CP_Elec_4x5.4"
-			(at 99.06 72.39 0)
+			(at 100.0252 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3107,6 +3106,7 @@
 		)
 		(property "Datasheet" ""
 			(at 99.06 72.39 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3115,8 +3115,9 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Polarized capacitor"
 			(at 99.06 72.39 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

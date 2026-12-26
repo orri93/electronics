@@ -89,7 +89,7 @@ Components
 | Mic Preamp        | MCP6001T-I/OT                               | [Search](https://www.digikey.com/en/products/result?keywords=MCP6001T-I%2FOT)      | [MCP6001](https://www.microchip.com/en-us/product/MCP6001)                                                                                                                             |
 | Display           | 0.96" SSD1306 OLED 128×64, I2C module       |                                                                                    |                                                                                                                                                                                        |
 | Encoder           | Rotary encoder module, Alps EC11E + switch  | [Search](https://www.digikey.com/en/products/result?keywords=EC11E)                |                                                                                                                                                                                        |
-| Debug Connector   | Conn_ST_STDC14, Samtec FTSH-107-01-L-DV-K-A | [Search](https://www.digikey.com/en/products/result?keywords=FTSH-107-01-L-DV-K-A) | [UM2448 STLINK-V3SET](https://www.st.com/resource/en/user_manual/um2448-stlinkv3set-debuggerprogrammer-for-stm8-and-stm32-stmicroelectronics.pdf)                                       |
+| Debug Connector   | Conn_ST_STDC14, Samtec FTSH-107-01-L-DV-K   | [Search](https://www.digikey.com/en/products/result?keywords=FTSH-107-01-L-DV-K)   | [UM2448 STLINK-V3SET](https://www.st.com/resource/en/user_manual/um2448-stlinkv3set-debuggerprogrammer-for-stm8-and-stm32-stmicroelectronics.pdf)                                       |
 | Potentiometers    | 2 × 10 kΩ linear (Sensitivity, Speed)       |                                                                                    |                                                                                                                                                                                        |
 | LEDs (v0)         | 9 × coloured, 2 × white, 20 × low current   |                                                                                    |                                                                                                                                                                                        |
 
@@ -171,7 +171,7 @@ The [v0 Audio sheet](../../circuits/lightshowv0/audio.kicad_sch) uses the follow
 starting values, to be verified on the prototype:
 
 * `3V3_AUDIO` is filtered through 47 Ω with 47 µF to ground. The electret is
-  biased through 2.2 kΩ and AC coupled through a 1 µF ceramic capacitor to U3.
+  biased through 2.2 kΩ and AC coupled through a 1 µF film capacitor to U3.
 * Two 10 kΩ resistors and 10 µF set `VMID` to half of `3V3_AUDIO`. A 47 kΩ
   resistor biases U3's non-inverting input from `VMID`.
 * The feedback leg uses 10 kΩ in series with a 100 kΩ trimmer. The inverting
@@ -181,6 +181,21 @@ starting values, to be verified on the prototype:
 * U3's output reaches PA0 via `AUDIO_ADC` through 1 kΩ, with 47 nF to ground
   at PA0 (about 3.4 kHz cutoff). VREF+ has its own 10 Ω, 1 µF, and 100 nF
   supply filter. Keep those capacitors close to the MCU.
+* Capacitor types are chosen so they do not pick up sound. X7R and other
+  high-k MLCCs are piezoelectric and microphonic, so keep them out of the
+  signal path:
+
+  | Ref | Value  | Type                                  | Footprint                      |
+  | --- | ------ | ------------------------------------- | ------------------------------ |
+  | C4  | 47 µF  | Aluminium electrolytic, 6.3 V or more | `CP_Elec_5x5.4`                |
+  | C5  | 100 nF | X7R MLCC, supply decoupling           | 1206                           |
+  | C6  | 1 µF   | PET or PP film, 5 mm pitch            | `C_Rect_L7.2mm_W3.5mm_P5.00mm` |
+  | C7  | 22 µF  | Aluminium electrolytic, + toward R5   | `CP_Elec_4x5.4`                |
+  | C8  | 47 nF  | C0G/NP0 MLCC                          | 1206                           |
+  | C9  | 10 µF  | Aluminium electrolytic, + on `VMID`   | `CP_Elec_4x5.4`                |
+
+  Avoid tantalum capacitors here. A surge or reverse-bias failure can short
+  them, and they offer no audio advantage over electrolytics at these values.
 * With no sound, TP6 (`VMID`), TP7 (`PREAMP OUT`), and TP8 (`AUDIO ADC`)
   should all settle near half of `3V3_AUDIO`. Check for clipping at TP7
   and TP8 with loud audio and the LED PWM running.
