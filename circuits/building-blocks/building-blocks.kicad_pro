@@ -430,7 +430,7 @@
         "uuid": "597f8095-e6da-4d07-9c2a-0f5e4b4113f2"
       }
     ],
-    "used_designators": "#PWR50,F1,JP1-2,JP10,Q1-7,R1-13,R23,TP1-2,TP15-16",
+    "used_designators": "#PWR1-11,#PWR29-32,#PWR35-36,#PWR46-47,#PWR50-54,C1-9,F1,J1-2,J10,JP1-3,JP10,Q1-13,R1-27,RV1-2,SW1-4,TP1-11,TP15-16,TP25-28,U1-2",
     "variants": []
   },
   "sheets": [
@@ -445,6 +445,18 @@
     [
       "5e52e1a2-1d5b-4cbe-84af-9b9202e40f71",
       "Reverse Polarity Protection"
+    ],
+    [
+      "9e57995e-8f4f-441a-825f-ef3bd5219c9a",
+      "ESP32-WROOM"
+    ],
+    [
+      "adec86af-e168-4598-865a-bcba432ce2b1",
+      "Rotary Encoder Module"
+    ],
+    [
+      "a04dbd78-5b54-42b6-b469-ef9a25791e7a",
+      "LM386"
     ]
   ],
   "text_variables": {},

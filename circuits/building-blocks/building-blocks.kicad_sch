@@ -237,6 +237,194 @@
 			)
 		)
 	)
+	(sheet
+		(at 80.01 116.84)
+		(size 27.94 10.16)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "9e57995e-8f4f-441a-825f-ef3bd5219c9a")
+		(property "Sheetname" "ESP32-WROOM"
+			(at 80.01 116.1284 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "esp32-wroom.kicad_sch"
+			(at 80.01 127.5846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "building-blocks"
+				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 179.07 36.83)
+		(size 22.86 7.62)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "a04dbd78-5b54-42b6-b469-ef9a25791e7a")
+		(property "Sheetname" "LM386"
+			(at 179.07 36.1184 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "lm386.kicad_sch"
+			(at 179.07 45.0346 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "Audio In" input
+			(at 179.07 40.64 180)
+			(uuid "2f90bcde-f256-4da5-afbe-7335a5b9bffc")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "Audio Out" output
+			(at 201.93 40.64 0)
+			(uuid "7fb1a734-9f66-4558-9d0f-581ca1fb48b8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "building-blocks"
+				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 179.07 55.88)
+		(size 29.21 10.16)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "adec86af-e168-4598-865a-bcba432ce2b1")
+		(property "Sheetname" "Rotary Encoder Module"
+			(at 179.07 55.1684 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "rotary-encoder.kicad_sch"
+			(at 179.07 66.6246 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "CLK" output
+			(at 179.07 58.42 180)
+			(uuid "e5f6f80a-d512-49a6-990a-8de6579d29ee")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "DT" output
+			(at 179.07 60.96 180)
+			(uuid "e861ae6d-6521-4521-9bd2-369cf587ea8f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "SW" output
+			(at 179.07 63.5 180)
+			(uuid "b1676c03-6205-4253-b981-dcd0a21f46f9")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "building-blocks"
+				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2"
+					(page "5")
+				)
+			)
+		)
+	)
 	(sheet_instances
 		(path "/"
 			(page "1")

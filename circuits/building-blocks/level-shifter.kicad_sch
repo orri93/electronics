@@ -1711,15 +1711,9 @@
 			)
 		)
 		(pin "1"
-			(uuid "22a6d2d6-2a94-475d-be22-4e1439572a9a")
+			(uuid "4268f195-b500-4348-b5d2-b9524a10871b")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "#PWR033")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "#PWR033")
@@ -1795,15 +1789,9 @@
 			)
 		)
 		(pin "1"
-			(uuid "d11f77cd-4d3b-44da-ae9f-feae06138298")
+			(uuid "cb61f154-8243-427f-9a71-57745066ba34")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "#PWR034")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "#PWR034")
@@ -1881,21 +1869,15 @@
 			)
 		)
 		(pin "2"
-			(uuid "412c7124-9766-4d16-850c-acfcacc25d3d")
+			(uuid "66d3d53b-79bd-4f73-997a-79a867297268")
 		)
 		(pin "1"
-			(uuid "5b4104d6-ef38-425c-b19e-3b9e734fe702")
+			(uuid "75aa997d-d690-4a03-af53-b45b0722e250")
 		)
 		(pin "3"
-			(uuid "3afbdc8c-ce73-42a0-8ddc-2df6a4cf50c4")
+			(uuid "b9cb2afc-701e-4477-a465-c0951bb5f0fc")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "Q4")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "Q4")
@@ -1973,21 +1955,15 @@
 			)
 		)
 		(pin "2"
-			(uuid "a198a156-2149-4dea-83ec-18357f61226d")
+			(uuid "a57232e6-65e3-4319-a023-1f2a92eb124c")
 		)
 		(pin "1"
-			(uuid "c086ece6-2544-4960-9d61-275a86a7ade7")
+			(uuid "574f41be-16a4-413f-b60a-5ef0870076f1")
 		)
 		(pin "3"
-			(uuid "6f32cfe2-5130-43e1-a8a5-b89414f70d08")
+			(uuid "066e4cbd-e2d1-4add-8c59-d2b273f85784")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "Q6")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "Q6")
@@ -2064,18 +2040,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "cd7b679d-5ee4-486d-b156-cd18347b3207")
+			(uuid "7b2a5124-f3b8-4b30-bbe2-de50e5e1b73b")
 		)
 		(pin "2"
-			(uuid "ba2a1051-a588-486b-8f99-fa638dbf57ea")
+			(uuid "7b8f307a-c8d2-44d1-91e2-a2efb9caa2af")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "R11")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "R4")
@@ -2152,18 +2122,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "8762f002-c725-44e2-9e59-b04eaec4d7e3")
+			(uuid "77409e07-200e-44f3-a276-08e32afef10b")
 		)
 		(pin "2"
-			(uuid "fec5b119-520e-470e-a4f7-09cf6dc9ca21")
+			(uuid "8d446523-f874-4028-b101-12722c7851c5")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "R16")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "R9")
@@ -2240,18 +2204,12 @@
 			)
 		)
 		(pin "2"
-			(uuid "f492d619-dda0-45d6-9c3a-64d90edfea91")
+			(uuid "614d346a-bfc8-41b3-8dd2-57f3850c433d")
 		)
 		(pin "1"
-			(uuid "71af5add-b04d-4fea-ac22-73f12e9ec2f1")
+			(uuid "fb62053e-578f-4ea0-bb5a-c5c4c0c4b59e")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "R19")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "R12")
@@ -2328,18 +2286,12 @@
 			)
 		)
 		(pin "2"
-			(uuid "b0d74425-31f8-4e51-9a9c-4304c93affb8")
+			(uuid "5b028ddf-a857-4c89-b778-6e01ecb0f15f")
 		)
 		(pin "1"
-			(uuid "23b63c3e-de77-4254-a300-663697d0963e")
+			(uuid "fb2e400c-98b7-4e34-ad7e-ce4e0b852462")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "R15")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "R8")
@@ -2415,15 +2367,9 @@
 			)
 		)
 		(pin "1"
-			(uuid "8ec57171-bd28-48fb-b0dd-daa73db8c95b")
+			(uuid "2b509bc7-16fe-4c8d-9255-53f06ba7957f")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "#PWR027")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "#PWR027")
@@ -2501,21 +2447,15 @@
 			)
 		)
 		(pin "2"
-			(uuid "335eddec-2ba9-418f-85c7-4f27e6eaf75e")
+			(uuid "6f4dc792-d069-40a6-be5d-3578e8b8a137")
 		)
 		(pin "1"
-			(uuid "968a1086-045c-417d-a4bd-518f5253e03a")
+			(uuid "b15e8741-f385-4524-be7d-b1baf9016457")
 		)
 		(pin "3"
-			(uuid "81e1a88b-918e-4f92-85be-b90378b0a7f1")
+			(uuid "f9f421af-0f36-40e3-be93-b564cfcae879")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "Q1")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "Q1")
@@ -2592,18 +2532,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "4de86657-f705-444c-bb01-f55eeb9dcb49")
+			(uuid "5a12ead3-07e1-490f-b411-3c30b4963b3b")
 		)
 		(pin "2"
-			(uuid "a8cb90f7-c77a-4861-be71-68a99b417f1d")
+			(uuid "36e5b2d2-800f-4e50-884f-373bed890ec0")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "R9")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "R2")
@@ -2680,18 +2614,12 @@
 			)
 		)
 		(pin "2"
-			(uuid "c4bfa1cd-c9f6-4f40-bdb3-a191b655bc77")
+			(uuid "57021292-2f6f-4795-8ac1-b87c78d1143d")
 		)
 		(pin "1"
-			(uuid "add2da98-f7fb-496b-898f-1fe1d56b4101")
+			(uuid "90ce6a5c-d97e-4adb-925e-59c1222506bf")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "R13")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "R6")
@@ -2768,18 +2696,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "fd25b5b2-b883-45b8-85d7-283a22e28b37")
+			(uuid "2e6438ef-3f52-4abc-9225-55e9e69f6d0f")
 		)
 		(pin "2"
-			(uuid "5954fe1c-f925-4a47-b277-0dee171ed4a0")
+			(uuid "5e57bf8b-aafb-46f0-a710-f8093c6f542a")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "R8")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "R1")
@@ -2857,21 +2779,15 @@
 			)
 		)
 		(pin "2"
-			(uuid "188f6c7f-90d6-41bf-93a6-f62712449d5d")
+			(uuid "698ea147-d329-4730-beed-765fd7f5a72d")
 		)
 		(pin "1"
-			(uuid "29f89961-73f6-415f-85ee-1a30028c0600")
+			(uuid "e91f8ae4-91d3-4b4f-96c3-301998d6006a")
 		)
 		(pin "3"
-			(uuid "afe7c8de-1ac4-477a-adbb-aeeac01f0419")
+			(uuid "e7087fec-cb05-4041-8d8d-85dc4bdec68a")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "Q5")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "Q5")
@@ -2948,18 +2864,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "051e32e2-abe5-4c90-8cd2-99cd8cabb73b")
+			(uuid "caa28d82-6b2f-44fb-862e-655b15cb0c0d")
 		)
 		(pin "2"
-			(uuid "0a4e636d-c5c1-41a3-a0d0-b748d981a0bd")
+			(uuid "89ca2610-7f37-4df4-aa31-0ee8b53c5465")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "R17")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "R10")
@@ -3036,18 +2946,12 @@
 			)
 		)
 		(pin "2"
-			(uuid "c4411360-34f0-4885-9638-e9f1be890c8b")
+			(uuid "97f86631-9bf6-42d0-b2f8-cf5733d01c37")
 		)
 		(pin "1"
-			(uuid "71de7b95-42ad-4f28-aa69-55d9648a9b1d")
+			(uuid "fea69182-75ba-4a98-b8ed-19e408b49079")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "R14")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "R7")
@@ -3124,18 +3028,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "383b6b86-beee-4457-ac12-573936897005")
+			(uuid "4e9f1eeb-7fdf-4ea4-abd3-8cc5a822b9f4")
 		)
 		(pin "2"
-			(uuid "4fe1c754-e280-46ef-b7d1-10a2c2251167")
+			(uuid "bf22bd7b-4e77-47c2-b7c5-40a036a41642")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "R10")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "R3")
@@ -3212,18 +3110,12 @@
 			)
 		)
 		(pin "2"
-			(uuid "f605f62e-d142-4732-86fd-55105d74a82f")
+			(uuid "11fab179-bf12-49d1-961f-bf7e018d98ad")
 		)
 		(pin "1"
-			(uuid "fc048378-4add-43bb-bb70-e3fe94282cbe")
+			(uuid "fe2f9baa-a640-44d7-a67e-dfb98ddd08f3")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "R12")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "R5")
@@ -3301,21 +3193,15 @@
 			)
 		)
 		(pin "2"
-			(uuid "f952eb75-4718-4c71-8f9c-c27985da5b4c")
+			(uuid "5201fc12-3605-47ff-9fbf-6f22eedfb563")
 		)
 		(pin "1"
-			(uuid "a6c88167-7fad-4e22-ab62-b68384f51783")
+			(uuid "4052c731-79ad-4b08-8d76-2563079686e1")
 		)
 		(pin "3"
-			(uuid "160a2eb6-de31-432f-8abc-a7750bef43a9")
+			(uuid "5c2ec9ae-b973-4a23-ae9d-46f7d19db96a")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "Q3")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "Q3")
@@ -3391,15 +3277,9 @@
 			)
 		)
 		(pin "1"
-			(uuid "a70e3137-5aad-4825-8e18-fcf1a403e2f6")
+			(uuid "278c1ab1-466c-4b23-af25-a1a2212a6083")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "#PWR028")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "#PWR028")
@@ -3475,15 +3355,9 @@
 			)
 		)
 		(pin "1"
-			(uuid "1d202195-3035-48eb-8364-49443bd9a90e")
+			(uuid "ef69f063-e3ac-437a-90d3-0c297fed9619")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "#PWR025")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "#PWR025")
@@ -3560,18 +3434,12 @@
 			)
 		)
 		(pin "2"
-			(uuid "2cee2029-6445-4c12-8121-1ba2096f6697")
+			(uuid "555d6cf2-7f1c-444a-a163-f91a763872c5")
 		)
 		(pin "1"
-			(uuid "5767491d-a166-4c1f-b832-5c2600f2639a")
+			(uuid "dba396fc-72bb-4ebb-bf86-bf16f0a27c87")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "R18")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "R11")
@@ -3647,15 +3515,9 @@
 			)
 		)
 		(pin "1"
-			(uuid "38cf7c01-fbdd-4297-bfe0-924fd6a34b0b")
+			(uuid "0219165f-1585-407f-b02b-07f8f34ed859")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "#PWR026")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "#PWR026")
@@ -3733,21 +3595,15 @@
 			)
 		)
 		(pin "2"
-			(uuid "8e53cb0f-0793-4c41-9b5d-bc61b31ee0d3")
+			(uuid "ec0d0e40-94da-4799-9c42-d08ec4bf3a01")
 		)
 		(pin "1"
-			(uuid "bdddf809-f494-4191-a27f-9a28df342bec")
+			(uuid "f666373a-1c61-4b29-bfd1-6772d4596e83")
 		)
 		(pin "3"
-			(uuid "fadb4d55-3359-44c0-b39f-ecb3556da92f")
+			(uuid "acc3519d-a44f-409e-b153-02f22e2aeb72")
 		)
 		(instances
-			(project "worldclockv1"
-				(path "/535d2189-216d-4902-a433-29ee220a5002/f91859bd-f64d-4ba4-a4da-80e9fa797f37"
-					(reference "Q2")
-					(unit 1)
-				)
-			)
 			(project "building-blocks"
 				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2/26ca7977-9856-44bc-9178-493e64fd37b5"
 					(reference "Q2")
