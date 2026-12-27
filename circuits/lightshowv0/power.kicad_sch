@@ -1810,16 +1810,22 @@
 		(uuid "2024849d-a1e4-4807-8916-9e914201d431")
 	)
 	(junction
+		(at 92.71 76.2)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "32f237ce-3063-4c11-a986-359d79e35b3d")
+	)
+	(junction
 		(at 149.86 87.63)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "372c2af9-630a-44e9-88ed-87978bba69dd")
 	)
 	(junction
-		(at 92.71 76.2)
+		(at 74.93 76.2)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "8e0dd430-ea8e-41a7-9256-f8320de6ab48")
+		(uuid "4d087010-e3b1-407a-986d-7e2a3de82eff")
 	)
 	(junction
 		(at 162.56 76.2)
@@ -1832,12 +1838,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "cbe0910b-39cf-4146-afb9-fb56d8084280")
-	)
-	(junction
-		(at 74.93 76.2)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "d311a08f-d911-4fd0-a168-e86f2f2cb937")
 	)
 	(junction
 		(at 114.3 76.2)
@@ -1917,6 +1917,16 @@
 	)
 	(wire
 		(pts
+			(xy 88.9 76.2) (xy 92.71 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2ac4082b-7239-4a17-b918-1f9f2280686e")
+	)
+	(wire
+		(pts
 			(xy 157.48 76.2) (xy 162.56 76.2)
 		)
 		(stroke
@@ -1954,16 +1964,6 @@
 			(type default)
 		)
 		(uuid "532effad-9d27-400a-a4a3-7f610385346c")
-	)
-	(wire
-		(pts
-			(xy 74.93 76.2) (xy 78.74 76.2)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "53ea71a8-97d0-49d7-aacc-c5c4deb5473f")
 	)
 	(wire
 		(pts
@@ -2097,16 +2097,6 @@
 	)
 	(wire
 		(pts
-			(xy 88.9 76.2) (xy 92.71 76.2)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d9de19d8-0e10-4d3c-97b1-ebc6c351c30e")
-	)
-	(wire
-		(pts
 			(xy 49.53 78.74) (xy 53.34 78.74)
 		)
 		(stroke
@@ -2134,6 +2124,16 @@
 			(type default)
 		)
 		(uuid "e5e5ff93-90f1-4364-ad6f-a6b13054b2f2")
+	)
+	(wire
+		(pts
+			(xy 74.93 76.2) (xy 78.74 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f8974629-7bb2-4507-ad6a-3a5095b44ac4")
 	)
 	(wire
 		(pts
@@ -3265,8 +3265,7 @@
 	)
 	(symbol
 		(lib_id "Transistor_FET:IRLML6402")
-		(at 83.82 78.74 270)
-		(mirror x)
+		(at 83.82 78.74 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3296,7 +3295,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-			(at 81.915 73.66 0)
+			(at 85.725 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3309,7 +3308,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.infineon.com/dgdl/irlml6402pbf.pdf?fileId=5546d462533600a401535668d5c2263c"
-			(at 80.01 73.66 0)
+			(at 87.63 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
