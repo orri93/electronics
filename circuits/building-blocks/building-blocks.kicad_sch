@@ -1,0 +1,246 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "597f8095-e6da-4d07-9c2a-0f5e4b4113f2")
+	(paper "A4")
+	(lib_symbols)
+	(sheet
+		(at 80.01 72.39)
+		(size 27.94 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "26ca7977-9856-44bc-9178-493e64fd37b5")
+		(property "Sheetname" "Level Shifter"
+			(at 80.01 71.6784 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "level-shifter.kicad_sch"
+			(at 80.01 90.7546 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "HV1" bidirectional
+			(at 107.95 74.93 0)
+			(uuid "5891b641-f2d1-42c4-a367-c3a3a6d93ae5")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "HV2" bidirectional
+			(at 107.95 77.47 0)
+			(uuid "0739dc48-3191-4298-97b4-78839c4fa8eb")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "HV3" bidirectional
+			(at 107.95 80.01 0)
+			(uuid "dfbdfcdd-bd2a-43c1-973b-41ee279b6540")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "HV4" bidirectional
+			(at 107.95 82.55 0)
+			(uuid "316138b6-67c5-4252-8d0a-b394550b5668")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "HV5" bidirectional
+			(at 107.95 85.09 0)
+			(uuid "cff110d9-203d-4f32-a579-5504741a4a52")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "HV6" bidirectional
+			(at 107.95 87.63 0)
+			(uuid "c9670a78-a586-4ff0-ae84-af257fc9b848")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "LV1" bidirectional
+			(at 80.01 74.93 180)
+			(uuid "1751427c-94fc-4d10-8561-e14248b3ca2f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LV2" bidirectional
+			(at 80.01 77.47 180)
+			(uuid "bb82848a-1d48-4904-a7f8-36c13bf38b4a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LV3" bidirectional
+			(at 80.01 80.01 180)
+			(uuid "550abead-7228-4c93-980f-86ddd0dda271")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LV4" bidirectional
+			(at 80.01 82.55 180)
+			(uuid "4832717d-77f4-4138-babe-d75df3afb378")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LV5" bidirectional
+			(at 80.01 85.09 180)
+			(uuid "06ccbd43-bb04-4a01-9cd7-b74dd21d7c8c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LV6" bidirectional
+			(at 80.01 87.63 180)
+			(uuid "b0717476-eb04-42e8-8218-56eccefbb73c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "building-blocks"
+				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 26.67 27.94)
+		(size 26.67 5.08)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "5e52e1a2-1d5b-4cbe-84af-9b9202e40f71")
+		(property "Sheetname" "Reverse Polarity Protection"
+			(at 26.67 27.2284 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "rpp.kicad_sch"
+			(at 26.67 33.6046 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "Vin" input
+			(at 26.67 30.48 180)
+			(uuid "9b651c81-4286-4e8c-8c4a-9a4587d17b2b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "Vout" output
+			(at 53.34 30.48 0)
+			(uuid "ff9902f9-2280-4ef0-8e37-3c48288b399f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "building-blocks"
+				(path "/597f8095-e6da-4d07-9c2a-0f5e4b4113f2"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)
