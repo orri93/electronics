@@ -147,3 +147,18 @@ Use *Highlight Net* to check that each `+5V #n` label reaches the intended
 5 V supply and that `+3V3` is the MCU's supply. With the board powered, use an
 oscilloscope to check that each HV line idles at 5 V, reaches a clean low when
 either side pulls low, and rises fast enough for the bus timing.
+
+References
+----------
+
+* [Philips AN97055, *Bi-directional level shifter for I²C-bus and other systems*](../books/an97055.pdf):
+  The likely origin of this circuit. It describes the same single-MOSFET
+  channel, with the gate on the lower supply, the source on the low-voltage
+  side, and a pull-up on each side. It also covers using the shifter on buses
+  other than I²C and isolating a powered-down bus section.
+* [Microchip DS41285A, *3V Tips 'n Tricks*](../books/3_3vto5vAnalogTipsnTricksBrchr.pdf):
+  TIP #6 (*3.3V → 5V Using a MOSFET Translator*) shows the one-way form of
+  this circuit, with a pull-up only on the 5 V side, and gives the rise-time
+  estimate `TSW = 3 x R1 x (CIN + CS)`. Table 4-1 lists the 3.3 V and 5 V input
+  and output thresholds, including the `0.7 VCC` high-input level of 5 V CMOS.
+  TIPS #5, #7, #8, and #13 cover other 3.3 V to 5 V interfacing methods.
