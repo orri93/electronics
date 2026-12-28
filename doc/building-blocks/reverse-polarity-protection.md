@@ -130,3 +130,15 @@ supply, check that `Vout` at TP2 is close to `Vin` under the intended load.
 Power off and discharge the board before testing reversed polarity. With the
 reversed supply applied, TP2 should not track the negative input voltage and
 there should be no sustained load current.
+
+References
+----------
+
+* [TI SLVA139, *Reverse Current/Battery Protection Circuits*](../papers/slva139.pdf):
+  A possible origin of this circuit; the repository history does not record
+  its source. Figure 3 shows the same high-side P-channel MOSFET, with the
+  body diode in the direction of normal current flow and the gate taken low.
+  The note compares the MOSFET's `rDS(on) x ILOAD` drop with a series diode and
+  lists the IRLML6401, a close relative of the IRLML6402 used here. It does
+  not cover the gate resistor value, the fuse, or the current-measurement
+  jumpers.
