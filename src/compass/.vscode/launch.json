@@ -12,6 +12,26 @@
       "cwd": "${workspaceFolder}",
       "preBuild": "${command:st-stm32-ide-debug-launch.build}",
       "runEntry": "main",
+      // NRST is not wired from the NUCLEO ST-LINK (CN3 pin 5) to J1, so reset via software
+      "serverReset": "Software system reset",
+      "serverInterfaceFrequency": "1000",
+      "imagesAndSymbols": [
+        {
+          "imageFileName": "${command:st-stm32-ide-debug-launch.get-projects-binary-from-context1}"
+        }
+      ]
+    },
+    {
+      // Fallback when the target cannot connect: hold SW2 (Reset) on the board, start, then release SW2
+      "type": "stlinkgdbtarget",
+      "request": "launch",
+      "name": "STM32Cube: Launch ST-Link GDB Server (hold Reset button)",
+      "origin": "snippet",
+      "cwd": "${workspaceFolder}",
+      "preBuild": "${command:st-stm32-ide-debug-launch.build}",
+      "runEntry": "main",
+      "serverReset": "Connect under reset",
+      "serverInterfaceFrequency": "140",
       "imagesAndSymbols": [
         {
           "imageFileName": "${command:st-stm32-ide-debug-launch.get-projects-binary-from-context1}"

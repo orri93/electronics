@@ -25,7 +25,7 @@ graph LR
 
 The IIS2MDC measures the magnetic field along three axes; it does not output a compass heading. The intended firmware will correct the sensor readings for magnetic offsets, map the axes to the board's forward direction, and use `atan2` on the two horizontal components to calculate a heading while the board is level. It will then light the LED nearest that heading. The heading is relative to magnetic north unless corrected for local magnetic declination. Neither revision includes an accelerometer for tilt compensation.
 
-The current [STM32CubeMX firmware project](../../src/compass/compass.ioc) initializes GPIO and I2C1, then [lights D1 through D16 in order](../../src/compass/Core/Src/main.c), one LED at a time for 150 ms each. It then idles. Sensor reads, heading calculation, calibration, and display support are not implemented yet.
+The current [STM32CubeMX firmware project](../../src/compass/compass.ioc) initializes GPIO and I2C1, then [lights D1 through D16 in order](../../src/compass/Core/Src/main.c), one LED at a time for 150 ms each, and repeats the sequence continuously. Sensor reads, heading calculation, calibration, and display support are not implemented yet. The [firmware README](../../src/compass/README.md) describes how to build it and upload it to the v0 board with a NUCLEO-C031C6.
 
 Components
 ----------
